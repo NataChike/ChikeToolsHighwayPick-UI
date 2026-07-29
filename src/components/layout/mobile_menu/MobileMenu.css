@@ -1,0 +1,62 @@
+.mobile-menu {
+    background-color: #373737;
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transition:
+        max-height 0.3s ease,
+        opacity 0.3s ease;
+}
+
+.mobile-menu.open {
+    max-height: 300px;
+    opacity: 1;
+}
+.mobile-menu ul {
+    margin: 0;
+    padding: 0;
+}
+
+.mobile-menu li {
+    padding: 12px 0;
+    border-bottom: 1px solid #555;
+}
+
+.mobile-menu li:last-child {
+    border-bottom: none;
+}
+
+.mobile-menu a,
+.mobile-menu span {
+    color: darkgrey;
+    font-size: 1.05rem;
+    text-decoration: none;
+    display: block;
+}
+
+.mobile-menu a:hover {
+    color: #ffffff;
+}
+
+.mobile-menu span strong {
+    color: #ffffff;
+}
+
+.mobile-menu a.logout {
+    color: #ff9e9e;
+}
+
+.mobile-menu a.logout:hover {
+    color: #ff6b6b;
+}
+
+.mobile-menu i {
+    margin-right: 6px;
+}
+.logout-text {
+    cursor: pointer;
+}
+
+.logout-text:hover {
+    color: #ffffff;
+}

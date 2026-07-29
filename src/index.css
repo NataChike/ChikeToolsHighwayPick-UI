@@ -1,0 +1,54 @@
+:root {
+  --text: #43505a;
+  --text-h: #17242d;
+  --muted: #6d7c86;
+  --bg: #f6f9f8;
+  --panel: #ffffff;
+  --subtle: #f2f7f6;
+  --input: #ffffff;
+  --border: #dce6e3;
+  --accent: #1a8f7a;
+  --focus: rgba(26, 143, 122, 0.2);
+  --shadow: 0 16px 38px rgba(20, 49, 43, 0.08);
+  --sans: system-ui, 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+
+  color: var(--text);
+  background: var(--bg);
+  font: 16px/1.6 var(--sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--text-h);
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+h1 {
+  font-size: clamp(32px, 5vw, 54px);
+}
+
+h2 {
+  font-size: 22px;
+}
+
+strong {
+  color: var(--text-h);
+}

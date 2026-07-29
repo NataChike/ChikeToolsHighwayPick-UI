@@ -1,0 +1,11 @@
+footer {
+    background-color: #f8f9fa;
+}
+
+footer a {
+    color: #373737;
+}
+
+footer a:hover {
+    color: #725995;
+}

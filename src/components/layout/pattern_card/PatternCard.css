@@ -1,0 +1,74 @@
+.pattern-card {
+    position: relative;
+    border-left: 4px solid #dfe3e8 !important;
+}
+
+.pattern-card.best {
+    border-left-color: #725995 !important;
+}
+
+.best-badge {
+    position: absolute;
+    top: -10px;
+    left: 16px;
+    background-color: #725995;
+    color: #fff;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+}
+
+.pattern-route {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #373737;
+}
+
+.ic-badge {
+    background-color: #f2eff7;
+    color: #5f4a7d;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-weight: 700;
+}
+
+.pattern-route .arrow {
+    color: #9a9a9a;
+    font-weight: 400;
+    font-size: 0.9rem;
+}
+
+.pattern-stats .stat {
+    text-align: center;
+    border-right: 1px solid #eee;
+}
+
+.pattern-stats .stat:last-child {
+    border-right: none;
+}
+
+.pattern-stats .stat-value {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #725995;
+}
+
+.pattern-stats .stat-label {
+    font-size: 0.75rem;
+    color: #8a8a8a;
+}
+
+.maps-link-btn {
+    text-align: left;
+    font-size: 0.8rem;
+    border-color: #d8d0e2;
+    color: #5f4a7d;
+}
+
+.maps-link-btn:hover {
+    background-color: #f2eff7;
+    color: #5f4a7d;
+    border-color: #9c86bd;
+}

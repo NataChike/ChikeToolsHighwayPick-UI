@@ -1,0 +1,57 @@
+header {
+    margin-bottom: 16px;
+    padding: 8px;
+    height: 100px;
+    background-color: #373737;
+}
+
+.page-title {
+    font-size: 1.8rem;
+    font-weight: bold;
+    white-space: nowrap;
+    color: #959595;
+}
+
+.icon,
+.icon a {
+    height: 100%;
+}
+
+.icon img {
+    height: 100%;
+    width: auto;
+    object-fit: contain;
+}
+
+.menu {
+    gap: 2rem;
+}
+
+.menu a,
+.menu form,
+.menu button,
+.menu span {
+    color: darkgrey;
+    font-size: 20px;
+    text-decoration: none;
+}
+
+.menu a:hover {
+    color: #ffffff;
+}
+
+strong {
+    color: #ffffff;
+}
+
+header .bi-list {
+    color: darkgrey;
+    transition: color 0.2s ease;
+}
+.logout-text {
+    cursor: pointer;
+}
+
+.logout-text:hover {
+    color: #ffffff;
+}

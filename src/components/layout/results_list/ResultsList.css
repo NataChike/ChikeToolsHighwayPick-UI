@@ -1,0 +1,24 @@
+.summary-chip .summary-label {
+    font-size: 0.78rem;
+    color: #8a8a8a;
+    margin-bottom: 4px;
+}
+
+.summary-chip .summary-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #373737;
+}
+
+.results-list h2 {
+    color: #373737;
+    border-bottom: 2px solid #f0edf5;
+    padding-bottom: 8px;
+}
+
+.detected-ic {
+    background-color: #f7f6fa;
+    border-radius: 6px;
+    padding: 12px 14px;
+    line-height: 1.6;
+}

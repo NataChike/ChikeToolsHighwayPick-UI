@@ -1,0 +1,24 @@
+.route-form .submit-btn {
+    background-color: #725995;
+    border-color: #725995;
+    padding: 0.65rem 1rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.route-form .submit-btn:hover:not(:disabled) {
+    background-color: #5f4a7d;
+    border-color: #5f4a7d;
+}
+
+.route-form .submit-btn:disabled {
+    opacity: 0.7;
+}
+
+.route-form .locate-btn {
+    white-space: nowrap;
+}
+
+.route-form label {
+    color: #373737;
+}

@@ -1,0 +1,14 @@
+@media (max-width: 767.98px) {
+
+    section.flex-grow-1 {
+        margin-top: 8px;
+    }
+
+    header {
+        margin-bottom: 0px;
+    }
+
+    div.left-column {
+        margin-top: 8px;
+    }
+}
