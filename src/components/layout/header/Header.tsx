@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import "./Header.css";
 import MobileMenu from "../mobile_menu/MobileMenu";
 
@@ -13,12 +12,12 @@ export default function Header() {
 
                 {/* 左：ロゴ */}
                 <div className="icon d-flex align-items-center">
-                    <Link to="/">
+                    <a href="https://chiketools.com/">
                         <img
                             src="/image/ちけの便利ツール_紫.png"
                             alt="ちけの便利ツール"
                         />
-                    </Link>
+                    </a>
                 </div>
 
                 {/* 中央：タイトル */}
@@ -28,15 +27,15 @@ export default function Header() {
 
                 {/* PCメニュー */}
                 <div className="menu d-none d-md-flex align-items-center gap-4 text-decoration-none">
-                    <Link to="/manager-profile">
+                    <a href="https://chiketools.com/manager-profile">
                         <i className="bi bi-person-circle"></i>
                         管理者プロフィール
-                    </Link>
+                    </a>
 
-                    <Link to="/contact">
+                    <a href="https://chiketools.com/contact">
                         <i className="bi bi-envelope-fill"></i>
                         お問い合わせ
-                    </Link>
+                    </a>
                 </div>
 
                 {/* SPハンバーガー */}

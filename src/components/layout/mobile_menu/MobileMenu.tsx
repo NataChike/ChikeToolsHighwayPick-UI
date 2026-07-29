@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import "./MobileMenu.css";
 
 type MobileMenuProps = {
@@ -16,17 +15,17 @@ export default function MobileMenu({
             <div className="border-top p-3">
                 <ul className="list-unstyled mb-0">
                     <li>
-                        <Link to="/manager-profile" onClick={onClose}>
+                        <a href="https://chiketools.com/manager-profile" onClick={onClose}>
                             <i className="bi bi-person-circle"></i>
                             管理者プロフィール
-                        </Link>
+                        </a>
                     </li>
 
                     <li>
-                        <Link to="/contact" onClick={onClose}>
+                        <a href="https://chiketools.com/contact" onClick={onClose}>
                             <i className="bi bi-envelope-fill"></i>
                             お問い合わせ
-                        </Link>
+                        </a>
                     </li>
                 </ul>
             </div>
