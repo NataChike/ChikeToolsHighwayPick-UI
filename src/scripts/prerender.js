@@ -40,9 +40,9 @@ for (const route of routes) {
 
     let html = await page.content();
     html = html.replace(/http:\/\/localhost:4173/g, 'https://chiketools.com');
-    const outDir = path.join('dist', route === '/' ? '' : route);
-    fs.mkdirSync(outDir, { recursive: true });
-    fs.writeFileSync(path.join(outDir, 'index.html'), html);
+    const outFile = route === '/' ? 'dist/index.html' : `dist${route}.html`;
+    fs.mkdirSync(path.dirname(outFile), { recursive: true });
+    fs.writeFileSync(outFile, html);
 
     console.log(`✔ prerendered: ${route}`);
     await page.close();
