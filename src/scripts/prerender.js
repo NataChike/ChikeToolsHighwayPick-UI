@@ -39,6 +39,7 @@ for (const route of routes) {
     await new Promise((r) => setTimeout(r, 300));
 
     const html = await page.content();
+    html = html.replace(/http:\/\/localhost:4173/g, 'https://chiketools.com');
     const outDir = path.join('dist', route === '/' ? '' : route);
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(path.join(outDir, 'index.html'), html);
