@@ -38,7 +38,7 @@ for (const route of routes) {
     // React Router/Helmetのレンダリングが完了するまで少し待機
     await new Promise((r) => setTimeout(r, 300));
 
-    const html = await page.content();
+    let html = await page.content();
     html = html.replace(/http:\/\/localhost:4173/g, 'https://chiketools.com');
     const outDir = path.join('dist', route === '/' ? '' : route);
     fs.mkdirSync(outDir, { recursive: true });
