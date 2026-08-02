@@ -18,6 +18,21 @@ const browser = await puppeteer.launch({
 
 for (const route of routes) {
     const page = await browser.newPage();
+    await page.setRequestInterception(true);
+    page.on('request', (req) => {
+        const url = req.url();
+        const blocked = [
+            'googlesyndication.com',
+            'doubleclick.net',
+            'google.com/recaptcha',
+            'googleadservices.com',
+        ];
+        if (blocked.some((domain) => url.includes(domain))) {
+            req.abort();
+        } else {
+            req.continue();
+        }
+    });
     await page.goto(`${baseUrl}${route}`, { waitUntil: 'networkidle0' });
 
     // React Router/Helmetのレンダリングが完了するまで少し待機
