@@ -33,7 +33,7 @@ export default function Home() {
     <div className="home-page py-4">
       <div className="page-heading mb-4">
         <h2 className="fw-bold mb-1">ハイウェイピック</h2>
-        <p className="text-muted mb-0">高速と下道を組み合わせた料金計算をし、一番コスパの良いIC区間を比較します</p>
+        <p className="text-muted mb-0">高速と下道を組み合わせた料金計算をし、一番コスパの良いルートを見つけることができます。</p>
         <p className="text-muted mb-0">　※料金が正確でない可能性があります。</p>
         <p className="text-muted mb-0">　※検索速度を維持するために、検索するICを一部省いています。</p>
       </div>
