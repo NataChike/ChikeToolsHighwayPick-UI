@@ -14,8 +14,8 @@ export default function Header() {
                 <div className="icon d-flex align-items-center">
                     <a href="https://chiketools.com/">
                         <img
-                            src="/image/ちけの便利ツール_紫.png"
-                            alt="ちけの便利ツール"
+                            src="https://chiketools.com/image/siteLogo.png"
+                            alt="site-logo"
                         />
                     </a>
                 </div>

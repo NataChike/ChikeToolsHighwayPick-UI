@@ -1,0 +1,9 @@
+.induction {
+    height: 80px;
+}
+
+.induction img {
+    padding-left: 80px;
+    height: 100%;
+    width: auto;
+}
