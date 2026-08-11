@@ -1,3 +1,5 @@
+import "./Induction.css";
+
 export default function Induction() {
     return (
 <>
