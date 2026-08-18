@@ -15,6 +15,13 @@ export default function MobileMenu({
             <div className="border-top p-3">
                 <ul className="list-unstyled mb-0">
                     <li>
+                        <a href="https://chiketools.com/blog/tool_info/highway-pick-release/">
+                            <i className="bi bi-question-circle-fill"></i>
+                            ツール説明
+                        </a>
+                    </li>
+
+                    <li>
                         <a href="https://chiketools.com/manager-profile" onClick={onClose}>
                             <i className="bi bi-person-circle"></i>
                             管理者プロフィール
