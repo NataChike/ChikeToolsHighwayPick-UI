@@ -87,6 +87,13 @@ export default function PatternCard({ pattern: p, isBest, origin, destination }:
           </div>
         </div>
 
+        {p.pricing_note && (
+          <p className="small text-warning-emphasis mb-3" role="note">
+            <i className="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
+            {p.pricing_note}
+          </p>
+        )}
+
         <p className="pattern-detail text-muted small mb-3">
           一般道(出発→{p.entry}): {p.approach.distance_km}km / 高速({p.entry}→{p.exit}):{" "}
           {p.highway.distance_km}km・{yen(p.highway.toll_yen || 0)} / 一般道({p.exit}→到着):{" "}

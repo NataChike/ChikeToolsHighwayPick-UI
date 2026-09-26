@@ -13,4 +13,5 @@ export interface CoursePattern{
     total_distance_km: number;
     total_duration_min: number;
     total_toll_yen: number;
+    pricing_note?: string | null;
 }
