@@ -3,6 +3,8 @@ import type { CoursePattern } from "../../../types/courcePattern";
 import type { LatLng } from "../../../types/latLng";
 import "./PatternCard.css";
 
+const NORMAL_FARE_NOTE = "ETC料金のデータが無いため通常料金を表示しています。";
+
 function yen(v: number) {
   return `¥${v.toLocaleString("ja-JP")}`;
 }
@@ -61,6 +63,9 @@ type Props = {
 
 export default function PatternCard({ pattern: p, isBest, origin, destination }: Props) {
   const segmentUrls = buildSegmentUrls(p, origin, destination);
+  const fareNote = p.pricing_note?.includes(NORMAL_FARE_NOTE)
+    ? NORMAL_FARE_NOTE
+    : p.pricing_note === "通常料金を表示しています。" ? p.pricing_note : null;
 
   return (
     <div className={`pattern-card card border-0 shadow-sm mb-3 ${isBest ? "best" : ""}`}>
@@ -87,10 +92,9 @@ export default function PatternCard({ pattern: p, isBest, origin, destination }:
           </div>
         </div>
 
-        {p.pricing_note && (
-          <p className="small text-warning-emphasis mb-3" role="note">
-            <i className="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
-            {p.pricing_note}
+        {fareNote && (
+          <p className="small text-muted mb-3" role="note">
+            {fareNote}
           </p>
         )}
 

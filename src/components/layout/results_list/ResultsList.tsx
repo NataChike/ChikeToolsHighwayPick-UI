@@ -19,7 +19,6 @@ export default function ResultsList({ result }: Props) {
     fastest_route_distance_km,
     fastest_route_duration_min,
     fastest_route_toll_yen,
-    toll_estimation_note,
     interchanges,
     patterns,
   } = result;
@@ -98,12 +97,6 @@ export default function ResultsList({ result }: Props) {
           <h2 className="h5 fw-bold mb-3">
             コースパターン ({visiblePatterns.length}/{patterns.length}件)
           </h2>
-          {toll_estimation_note && (
-            <p className="small text-muted" style={{ marginTop: -8, marginBottom: 16 }}>
-              ※ {toll_estimation_note}
-            </p>
-          )}
-
           <PatternFilters filters={filters} onChange={setFilters} />
 
           {visiblePatterns.length === 0 ? (
