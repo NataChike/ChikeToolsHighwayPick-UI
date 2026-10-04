@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import "./MobileMenu.css";
 
 type MobileMenuProps = {
@@ -19,6 +20,13 @@ export default function MobileMenu({
                             <i className="bi bi-question-circle-fill"></i>
                             ツール説明
                         </a>
+                    </li>
+
+                    <li>
+                        <Link to="/updates" onClick={onClose}>
+                            <i className="bi bi-clock-history"></i>
+                            更新履歴
+                        </Link>
                     </li>
 
                     <li>

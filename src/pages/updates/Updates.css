@@ -1,0 +1,37 @@
+.updates-page {
+  color: var(--text);
+}
+
+.updates-page .back-link {
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.updates-page .back-link:hover,
+.updates-page .back-link:focus {
+  background-color: var(--subtle);
+  border-color: var(--accent);
+  color: var(--text-h);
+}
+
+.updates-list {
+  margin: 0;
+  padding: 0;
+}
+
+.updates-list li {
+  border-bottom: 1px solid var(--border);
+  padding: 0 0 16px;
+}
+
+.updates-list li + li {
+  margin-top: 16px;
+}
+
+.updates-list .badge {
+  background-color: #5f6f79;
+}
+
+.updates-list p {
+  color: var(--text);
+}

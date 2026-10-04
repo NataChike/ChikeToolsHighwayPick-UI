@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import "./Header.css";
 import MobileMenu from "../mobile_menu/MobileMenu";
 
@@ -31,6 +32,11 @@ export default function Header() {
                         <i className="bi bi-question-circle-fill"></i>
                         ツール説明
                     </a>
+
+                    <Link to="/updates">
+                        <i className="bi bi-clock-history"></i>
+                        更新履歴
+                    </Link>
 
                     <a href="https://chiketools.com/manager-profile">
                         <i className="bi bi-person-circle"></i>
