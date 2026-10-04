@@ -1,4 +1,13 @@
 .route-form .submit-btn {
+    --bs-btn-bg: #725995;
+    --bs-btn-border-color: #725995;
+    --bs-btn-hover-bg: #5f4a7d;
+    --bs-btn-hover-border-color: #5f4a7d;
+    --bs-btn-active-bg: #5f4a7d;
+    --bs-btn-active-border-color: #5f4a7d;
+    --bs-btn-disabled-bg: #725995;
+    --bs-btn-disabled-border-color: #725995;
+    --bs-btn-disabled-color: #ffffff;
     background-color: #725995;
     border-color: #725995;
     padding: 0.65rem 1rem;

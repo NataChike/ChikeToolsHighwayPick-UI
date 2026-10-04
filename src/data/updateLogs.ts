@@ -20,6 +20,11 @@ export const updateLogs: UpdateLog[] = [
     category: "性能修正",
     content: "距離の精度が一部向上しました。",
   },
+  {
+    date: "2026-10-04",
+    category: "見た目修正",
+    content: "検索中の検索ボタンの色を紫に修正しました。",
+  },
 ];
 
 export const recentUpdateLogs = updateLogs.slice(0, 3);
