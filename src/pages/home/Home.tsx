@@ -75,35 +75,6 @@ export default function Home() {
       </section>
 
       {/* =========================
-          更新情報
-      ========================== */}
-      <section
-        className="recent-updates mb-4"
-        aria-labelledby="recent-updates-heading"
-      >
-        <div className="d-flex justify-content-between align-items-center gap-3 mb-2 flex-wrap">
-          <h2 id="recent-updates-heading" className="h5 mb-0">
-            更新情報
-          </h2>
-          <Link to="/updates" className="btn btn-outline-secondary btn-sm">
-            更新履歴一覧 &raquo;
-          </Link>
-        </div>
-        <ul className="list-unstyled small mb-0">
-          {recentUpdateLogs.map((update) => (
-            <li
-              key={`${update.date}-${update.category}-${update.content}`}
-              className="mb-1"
-            >
-              <span className="badge me-2">{update.category}</span>
-              <span className="me-2">{update.date}</span>
-              <span>{update.content}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* =========================
           ルート検索
       ========================== */}
       <section className="mb-5">
@@ -366,6 +337,35 @@ export default function Home() {
           実際に運転する際は、道路標識や道路会社の公式情報、
           最新の交通情報を優先してください。
         </p>
+      </section>
+
+      {/* =========================
+          更新情報
+      ========================== */}
+      <section
+        className="recent-updates mb-4"
+        aria-labelledby="recent-updates-heading"
+      >
+        <div className="d-flex justify-content-between align-items-center gap-3 mb-2 flex-wrap">
+          <h2 id="recent-updates-heading" className="h5 mb-0">
+            更新情報
+          </h2>
+          <Link to="/updates" className="btn btn-outline-secondary btn-sm">
+            更新履歴一覧 &raquo;
+          </Link>
+        </div>
+        <ul className="list-unstyled small mb-0">
+          {recentUpdateLogs.map((update) => (
+            <li
+              key={`${update.date}-${update.category}-${update.content}`}
+              className="mb-1"
+            >
+              <span className="badge me-2">{update.category}</span>
+              <span className="me-2">{update.date}</span>
+              <span>{update.content}</span>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   );
