@@ -347,7 +347,7 @@ export default function Home() {
         aria-labelledby="recent-updates-heading"
       >
         <div className="d-flex justify-content-between align-items-center gap-3 mb-2 flex-wrap">
-          <h2 id="recent-updates-heading" className="h5 mb-0">
+          <h2 id="recent-updates-heading" className="h3 mb-4">
             更新情報
           </h2>
           <Link to="/updates" className="btn btn-outline-secondary btn-sm">
