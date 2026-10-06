@@ -23,7 +23,7 @@ export default function Header() {
 
                 {/* 中央：タイトル */}
                 <h1 className="page-title">
-                    ちけの便利ツール
+                    ハイウェイピック
                 </h1>
 
                 {/* PCメニュー */}
