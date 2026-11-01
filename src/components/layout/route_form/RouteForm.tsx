@@ -1,13 +1,17 @@
 import { useState, type FormEvent } from "react";
+import type { SearchLevel } from "../../../types/route";
+import { SEARCH_LEVELS } from "../../../api/search-level";
 import type { LatLng } from "../../../types/latLng";
 import "./RouteForm.css";
 
 type Props = {
-  onSubmit: (origin: string, destination: string, originCoords: LatLng | null) => void;
+  onSubmit: (origin: string, destination: string, originCoords: LatLng | null, searchLevel: SearchLevel) => void;
+  searchLevel: SearchLevel;
+  onSearchLevelChange: (level: SearchLevel) => void;
   loading: boolean;
 };
 
-export default function RouteForm({ onSubmit, loading }: Props) {
+export default function RouteForm({ onSubmit, loading, searchLevel, onSearchLevelChange }: Props) {
   const [origin, setOrigin] = useState("");
   const [destination, setDestination] = useState("");
   const [originCoords, setOriginCoords] = useState<LatLng | null>(null);
@@ -48,7 +52,7 @@ export default function RouteForm({ onSubmit, loading }: Props) {
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!origin.trim() || !destination.trim()) return;
-    onSubmit(origin.trim(), destination.trim(), originCoords);
+    onSubmit(origin.trim(), destination.trim(), originCoords, searchLevel);
   }
 
   return (
@@ -72,7 +76,7 @@ export default function RouteForm({ onSubmit, loading }: Props) {
               type="button"
               className="btn btn-outline-secondary locate-btn"
               onClick={handleUseCurrentLocation}
-              disabled={locating}
+              disabled={locating || loading}
               title="現在地を出発地として使う"
             >
               <i className="bi bi-geo-alt-fill me-1"></i>
@@ -97,7 +101,29 @@ export default function RouteForm({ onSubmit, loading }: Props) {
           />
         </div>
 
-        <button className="btn btn-primary w-100 submit-btn" type="submit" disabled={loading}>
+        <fieldset className="mb-4" disabled={loading} aria-describedby="search-level-help">
+          <legend className="form-label fw-semibold fs-6">検索の詳しさ</legend>
+          <div className="row g-2">
+            {SEARCH_LEVELS.map((option) => (
+              <div className="col-6 col-lg-3" key={option.value}>
+                <label className={`search-level-option h-100 ${searchLevel === option.value ? "is-selected" : ""}`}>
+                  <span className="d-flex align-items-center gap-2">
+                    <input className="form-check-input m-0" type="radio" name="search-level"
+                      value={option.value} checked={searchLevel === option.value}
+                      onChange={() => onSearchLevelChange(option.value)} />
+                    <span className="fw-semibold">{option.label}</span>
+                  </span>
+                  <span className="d-block small text-muted mt-2">{option.description}</span>
+                </label>
+              </div>
+            ))}
+          </div>
+          <div id="search-level-help" className="form-text mt-2">
+            詳しく検索するほど、お得なルートを見つけやすくなりますが、検索時間が長くなります。
+          </div>
+        </fieldset>
+
+        <button className="btn btn-primary w-100 submit-btn" type="submit" disabled={loading || locating}>
           {loading ? (
             <>
               <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>

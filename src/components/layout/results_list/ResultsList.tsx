@@ -88,9 +88,8 @@ export default function ResultsList({ result }: Props) {
 
       {patterns.length === 0 ? (
         <div className="alert alert-secondary">
-          このルートでは、高速道路の利用区間内に検出できたIC/JCTが1つ以下でした。
-          区間パターンを比較できるのは、経路上に2つ以上のICが検出された場合です。
-          (区間が短い、またはIC情報が未整備の可能性があります)
+          この検索範囲では、料金と経路を確認できる候補が見つかりませんでした。
+          検索の詳しさを上げるか、出発地・目的地を変更してお試しください。
         </div>
       ) : (
         <>

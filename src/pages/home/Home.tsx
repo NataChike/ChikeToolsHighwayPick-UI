@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import RouteForm from "../../components/layout/route_form/RouteForm";
 import ResultsList from "../../components/layout/results_list/ResultsList";
 import { getRoute } from "../../api/route-api";
-import type { RouteResponse } from "../../types/route";
+import { refinementRequest, searchLevelLabel } from "../../api/search-level";
+import type { RouteRequest, RouteResponse, SearchLevel } from "../../types/route";
 import type { LatLng } from "../../types/latLng";
 import { recentUpdateLogs } from "../../data/updateLogs";
 import AdsenseLoader from "../../components/AdsenseLoader";
@@ -15,34 +16,41 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleSubmit(
-    origin: string,
-    destination: string,
-    originCoords: LatLng | null
-  ) {
+  const [searchLevel, setSearchLevel] = useState<SearchLevel>("standard");
+  const [lastRequest, setLastRequest] = useState<RouteRequest | null>(null);
+  const busy = useRef(false);
+
+  async function search(request: RouteRequest, keepResult = false) {
+    if (busy.current) return;
+    busy.current = true;
     setLoading(true);
     setError(null);
-    setResult(null);
-
+    if (!keepResult) {
+      setResult(null);
+      setLastRequest(null);
+    }
     try {
-      const data = await getRoute({
-        origin,
-        destination,
-        ...(originCoords
-          ? { origin_lat: originCoords.lat, origin_lng: originCoords.lng }
-          : {}),
-      });
-
+      const data = await getRoute(request);
       setResult(data);
+      setLastRequest(request);
     } catch (e) {
-      setError(
-        e instanceof Error
-          ? e.message
-          : "予期しないエラーが発生しました"
-      );
+      setError(e instanceof Error ? e.message : "予期しないエラーが発生しました");
     } finally {
+      busy.current = false;
       setLoading(false);
     }
+  }
+
+  function handleSubmit(origin: string, destination: string, originCoords: LatLng | null, level: SearchLevel) {
+    void search({ origin, destination, search_level: level,
+      ...(originCoords ? { origin_lat: originCoords.lat, origin_lng: originCoords.lng } : {}) });
+  }
+
+  const refinedRequest = result && lastRequest ? refinementRequest(lastRequest, result) : null;
+  function handleRefine() {
+    if (!refinedRequest || busy.current) return;
+    setSearchLevel(refinedRequest.search_level ?? "standard");
+    void search(refinedRequest, true);
   }
 
   return (
@@ -87,7 +95,8 @@ export default function Home() {
             出発地と目的地を入力して検索してください。
             高速道路と一般道を組み合わせた候補を比較できます。
           </p>
-          <RouteForm onSubmit={handleSubmit} loading={loading} />
+          <RouteForm onSubmit={handleSubmit} loading={loading}
+            searchLevel={searchLevel} onSearchLevelChange={setSearchLevel} />
           {error && (
             <div
               className="alert alert-danger d-flex align-items-start gap-2"
@@ -107,7 +116,24 @@ export default function Home() {
               ルートとIC情報を取得しています…
             </div>
           )}
-          {result && !loading && <ResultsList result={result} />}
+          {result && lastRequest && (
+            <>
+              <div className="border rounded p-3 mb-3" aria-live="polite">
+                <p className="mb-1 fw-semibold">{lastRequest.origin} → {lastRequest.destination}</p>
+                <p className="mb-2 small text-muted">
+                  「{searchLevelLabel(result.search_level ?? lastRequest.search_level ?? "standard")}」で検索した結果です。
+                  {result.search_summary && ` 比較対象のIC: ${result.search_summary.selected_ic_count}/${result.search_summary.available_ic_count}地点。`}
+                </p>
+                {refinedRequest && (
+                  <button type="button" className="btn btn-outline-secondary" onClick={handleRefine}
+                    disabled={loading} data-testid="refine-search">
+                    {loading ? "詳しく検索中…" : `もっと詳しく検索（${searchLevelLabel(refinedRequest.search_level ?? "standard")}）`}
+                  </button>
+                )}
+              </div>
+              <ResultsList result={result} />
+            </>
+          )}
         </section>
 
         {/* =========================
