@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import RouteForm from "../../components/layout/route_form/RouteForm";
 import ResultsList from "../../components/layout/results_list/ResultsList";
 import { getRoute } from "../../api/route-api";
@@ -380,9 +379,9 @@ export default function Home() {
             <h2 id="recent-updates-heading" className="h3 mb-4">
               更新情報
             </h2>
-            <Link to="/updates" className="btn btn-outline-secondary btn-sm">
+            <a href="/highway-pick/updates/" className="btn btn-outline-secondary btn-sm">
               更新履歴一覧 &raquo;
-            </Link>
+            </a>
           </div>
           <ul className="list-unstyled small mb-0">
             {recentUpdateLogs.map((update) => (
