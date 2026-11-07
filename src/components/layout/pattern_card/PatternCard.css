@@ -40,17 +40,27 @@
     font-size: 0.9rem;
 }
 
+.pattern-stats {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+}
+
 .pattern-stats .stat {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: .2rem;
     text-align: center;
+    overflow-wrap: anywhere;
     border-right: 1px solid #eee;
 }
 
-.pattern-stats .stat:last-child {
+.pattern-stats .stat:nth-child(3) {
     border-right: none;
 }
 
 .pattern-stats .stat-value {
-    font-size: 1.15rem;
+    font-size: clamp(.9rem, 3.5vw, 1.15rem);
     font-weight: 700;
     color: #725995;
 }

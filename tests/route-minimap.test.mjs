@@ -10,8 +10,15 @@ for (const key of ["window", "document", "navigator", "HTMLElement", "HTMLDialog
   Object.defineProperty(globalThis, key, { configurable: true, value: key === "window" ? window : window[key] });
 }
 window.SVGSVGElement.prototype.createSVGRect = () => ({});
-Object.defineProperty(window.HTMLElement.prototype, "clientWidth", { get: () => 400 });
-Object.defineProperty(window.HTMLElement.prototype, "clientHeight", { get: () => 145 });
+Object.defineProperty(window.HTMLElement.prototype, "clientWidth", {
+  get() {
+    if (this === window.document.documentElement) return window.innerWidth;
+    return this.closest("dialog") ? Math.min(920, window.innerWidth - 24) - 34 : 78;
+  },
+});
+Object.defineProperty(window.HTMLElement.prototype, "clientHeight", {
+  get() { return this.closest("dialog") ? Math.floor(Math.min(window.innerHeight * 0.6, 560)) : 78; },
+});
 window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
 window.HTMLDialogElement.prototype.close = function () { this.open = false; };
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -45,6 +52,10 @@ try {
   await tick();
   assert.equal(seen.length, 0);
   const frame = document.querySelector(".hp-minimap-frame");
+  const stats = document.querySelector(".pattern-stats");
+  assert.equal(stats.children[2].querySelector(".stat-label").textContent, "概算所要時間");
+  assert.equal(stats.children[3], frame.parentElement);
+  const tileZoom = (element) => new URL(element.querySelector("img.leaflet-tile").src).pathname.split("/")[1];
   assert.equal(frame.querySelectorAll("svg path").length, 2, frame.outerHTML);
   const trigger = frame.querySelector("button");
   await act(() => trigger.click());
@@ -53,6 +64,7 @@ try {
   assert.equal(document.querySelector("dialog").open, true);
   assert.equal(document.querySelectorAll("dialog svg path").length, 5);
   assert.ok(document.querySelector("dialog").textContent.includes("45.3 km"));
+  assert.equal(tileZoom(frame), tileZoom(document.querySelector("dialog")), "mini and modal start at the same zoom");
   await act(() => document.querySelector("dialog button").click());
   assert.equal(document.querySelector("dialog"), null);
   assert.equal(document.activeElement, trigger);
@@ -78,6 +90,8 @@ try {
   await act(() => document.querySelector(".hp-minimap-trigger").click());
   await tick();
   assert.equal(document.querySelectorAll("dialog svg path").length, 2);
+  assert.equal(tileZoom(document.querySelector(".hp-minimap-frame")), tileZoom(document.querySelector("dialog")),
+    "pins-only previews and modal start at the same zoom");
   assert.match(document.querySelector("dialog").textContent, /経路線は含まれていません/);
   assert.equal(seen.length, 1, "pins-only preview must not request route detail");
   await act(() => document.querySelector("dialog button").click());
@@ -89,7 +103,7 @@ try {
   assert.equal(seen.length, 1, "existing geometry must not request route detail");
 
   await render({ ...pinsOnly, entry_lat: null, exit_lat: null });
-  assert.match(document.body.textContent, /表示できる地図データがありません/);
+  assert.equal(document.querySelector(".hp-minimap-unavailable").textContent, "地図なし");
   console.log("PASS: deferred detail, pins-only response, legacy geometry, and missing map data");
 } finally {
   await act(() => root.unmount());

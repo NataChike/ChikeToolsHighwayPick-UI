@@ -78,19 +78,20 @@ export default function PatternCard({ pattern: p, isBest, origin, destination }:
           <span className="ic-badge">{p.exit}</span>
         </div>
 
-        <div className="row g-3 pattern-stats mb-3">
-          <div className="col-4 stat">
+        <div className="pattern-stats mb-3">
+          <div className="stat">
             <div className="stat-value">{yen(p.total_toll_yen)}</div>
             <div className="stat-label">合計料金</div>
           </div>
-          <div className="col-4 stat">
+          <div className="stat">
             <div className="stat-value">{p.total_distance_km} km</div>
             <div className="stat-label">{p.detail_token ? "概算距離" : "合計距離"}</div>
           </div>
-          <div className="col-4 stat">
+          <div className="stat">
             <div className="stat-value">{Math.round(p.total_duration_min)} 分</div>
             <div className="stat-label">{p.detail_token ? "概算所要時間" : "合計所要時間"}</div>
           </div>
+          <RouteMiniMap pattern={p} />
         </div>
 
         {fareNote && (
@@ -104,8 +105,6 @@ export default function PatternCard({ pattern: p, isBest, origin, destination }:
           {p.highway.distance_km}km・{yen(p.highway.toll_yen || 0)} / 一般道({p.exit}→到着):{" "}
           {p.departure.distance_km}km
         </p>
-
-        <RouteMiniMap pattern={p} />
 
         <div className="d-flex flex-column gap-2">
           {segmentUrls.map((seg) => (

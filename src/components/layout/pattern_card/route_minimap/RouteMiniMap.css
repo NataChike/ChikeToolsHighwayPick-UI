@@ -1,9 +1,15 @@
-.hp-minimap { margin: 0 0 1rem; }
+.hp-minimap {
+  flex: 0 0 auto;
+  width: clamp(3.75rem, 10vw, 5rem);
+  margin: 0 0 0 .15rem;
+}
+.hp-minimap-unavailable { text-align: center; font-size: .7rem; color: #4b5563; }
 .hp-minimap-frame {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: 146px;
+  width: 100%;
+  aspect-ratio: 1;
   border: 1px solid #d7dce3;
   border-radius: .65rem;
   background: #eef2f5;
@@ -17,23 +23,34 @@
 .hp-minimap-trigger {
   position: absolute;
   z-index: 1;
-  inset: 0 0 21px;
+  inset: 0 0 14px;
   display: flex;
   justify-content: flex-end;
   align-items: flex-start;
-  padding: .55rem;
+  padding: .2rem;
   background: transparent;
   color: #262135;
   border: 0;
   cursor: zoom-in;
 }
 .hp-minimap-trigger:focus-visible { outline: 3px solid #315da0; outline-offset: -4px; }
-.hp-minimap-trigger span {
-  padding: .3rem .55rem;
+.hp-minimap-trigger i {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
   background: white;
   border: 1px solid #d7dce3;
   border-radius: .4rem;
-  font-size: .8rem;
+  font-size: .65rem;
+}
+.hp-minimap-frame .leaflet-control-attribution {
+  font-size: .5rem;
+  padding: 0 2px;
+}
+.hp-minimap-frame .hp-minimap-notice {
+  inset: auto 2px 14px;
+  font-size: .6rem;
 }
 .hp-minimap-caption { display: flex; flex-wrap: wrap; gap: .65rem; margin: .4rem 0 0; font-size: .8rem; color: #4b5563; }
 .hp-minimap-entry::before, .hp-minimap-exit::before { content: ""; display: inline-block; border-radius: 50%; width: .62em; height: .62em; margin-right: .3em; }

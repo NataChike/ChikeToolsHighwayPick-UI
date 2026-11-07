@@ -11,8 +11,11 @@ type Detail = { paths: unknown; total_distance_km?: number; total_duration_min?:
 type Pins = { entry: LatLngTuple | null; exit: LatLngTuple | null };
 type Leaflet = typeof import("leaflet");
 const tileUrl = import.meta.env.VITE_MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-const attribution = import.meta.env.VITE_MAP_ATTRIBUTION || '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
-const maxZoom = Number(import.meta.env.VITE_MAP_MAX_ZOOM) || 19;
+const attribution = import.meta.env.VITE_MAP_ATTRIBUTION || '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const requestedZoom = Number(import.meta.env.VITE_MAP_MAX_ZOOM);
+const maxZoom = Number.isInteger(requestedZoom) && requestedZoom >= 1 && requestedZoom <= 22 ? requestedZoom : 19;
+const mapPadding = 24;
+const initialMaxZoom = Math.min(16, maxZoom);
 const apiBase = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
 const colors = ["#315da0", "#7049a1", "#315da0"];
 const entryColor = "#08765a";
@@ -53,7 +56,7 @@ function Canvas({ interactive, pins, paths }: { interactive: boolean; pins: Pins
       instance = L.map(host.current, {
         zoomControl: interactive, dragging: interactive, scrollWheelZoom: interactive,
         touchZoom: interactive, doubleClickZoom: interactive, boxZoom: interactive,
-        keyboard: interactive,
+        keyboard: interactive, maxZoom,
       });
       instance.attributionControl.setPrefix(false);
       L.tileLayer(tileUrl, { attribution, maxZoom, noWrap: true,
@@ -92,9 +95,32 @@ function Canvas({ interactive, pins, paths }: { interactive: boolean; pins: Pins
       group.addLayer(L.circleMarker(location, { radius: 6, weight: 2, color: "white", fillColor: color, fillOpacity: 1 }));
       bounds.extend(location);
     }
-    if (bounds.isValid()) {
+    if (!bounds.isValid()) return;
+
+    function positionMap() {
       instance.invalidateSize({ pan: false });
-      instance.fitBounds(bounds, { padding: [24, 24], maxZoom: interactive ? 16 : 14, animate: false });
+      if (interactive) {
+        instance.fitBounds(bounds, { padding: [mapPadding, mapPadding], maxZoom: initialMaxZoom, animate: false });
+        return;
+      }
+
+      // Match the modal's scale rather than fitting a long route into the small square.
+      const modalSize = L.point(
+        Math.max(1, Math.min(920, document.documentElement.clientWidth - 24) - 34),
+        Math.max(1, Math.min(window.innerHeight * 0.6, 560)),
+      );
+      const padding = instance.getSize().subtract(modalSize).add([mapPadding * 2, mapPadding * 2]);
+      const zoom = Math.min(initialMaxZoom, instance.getBoundsZoom(bounds, false, padding));
+      const focusPath = paths[1]?.length ? paths[1] : paths.find((path) => path.length > 0);
+      // Keep a useful feature visible when the square crops the surrounding route.
+      const center = focusPath?.[Math.floor(focusPath.length / 2)] ?? pins.entry ?? pins.exit ?? bounds.getCenter();
+      instance.setView(center, zoom, { animate: false });
+    }
+
+    positionMap();
+    if (!interactive) {
+      window.addEventListener("resize", positionMap);
+      return () => window.removeEventListener("resize", positionMap);
     }
   }, [map, pins, paths, interactive]);
 
@@ -205,18 +231,18 @@ function MapForPattern({ pattern }: { pattern: Pattern }) {
   }
 
   if (!canShowMini && !token) {
-    return <p className="small text-muted mb-3">このルートには表示できる地図データがありません。</p>;
+    return <p className="hp-minimap hp-minimap-unavailable" title="このルートには表示できる地図データがありません。">地図なし</p>;
   }
   return <div className="hp-minimap">
     {canShowMini ? <>
       <div className="hp-minimap-frame" ref={frame}>
         {visible && <Canvas interactive={false} pins={pins} paths={paths} />}
         <button ref={trigger} type="button" className="hp-minimap-trigger" onClick={openMap}
-          aria-label={`${pattern.entry}から${pattern.exit}の大きな地図を開く`} aria-haspopup="dialog">
-          <span>地図を拡大</span>
+          aria-label={`${pattern.entry}から${pattern.exit}の大きな地図を開く`} aria-haspopup="dialog" title="地図を拡大">
+          <i className="bi bi-arrows-fullscreen" aria-hidden="true" />
         </button>
       </div>
-      <p className="hp-minimap-caption">
+      <p className="visually-hidden hp-minimap-caption">
         {pins.entry && <span className="hp-minimap-entry">入口</span>}
         {pins.exit && <span className="hp-minimap-exit">出口</span>}
         {paths.length ? "経路線を表示中" : token ? "経路線は地図を開くと取得します" : "ICの位置のみ表示"}
