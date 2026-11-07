@@ -1,0 +1,95 @@
+{
+  "pattern": {
+    "entry": "検証入口",
+    "exit": "検証出口",
+    "entry_lat": 35.714502,
+    "entry_lng": 139.850409,
+    "exit_lat": 35.93,
+    "exit_lng": 139.961,
+    "approach": {
+      "distance_km": 1.0,
+      "duration_min": 1.0,
+      "toll_yen": null,
+      "geometry_polyline6": "av|ccAosuxiGxqBniJvyE~uJntL~oRrvIlvQ"
+    },
+    "highway": {
+      "distance_km": 1.0,
+      "duration_min": 1.0,
+      "toll_yen": 1000,
+      "geometry_polyline6": "k{ybcAqixviGsg]pX_af@_pR_etB_cmA_vgC_ry@_t`Bop{@"
+    },
+    "departure": {
+      "distance_km": 1.0,
+      "duration_min": 1.0,
+      "toll_yen": null,
+      "geometry_polyline6": "_x~ocAoip}iGowH_yFqrFcfD"
+    },
+    "total_toll_yen": 1000,
+    "total_distance_km": 3,
+    "total_duration_min": 3
+  },
+  "points": [
+    [
+      [
+        35.732337,
+        139.8818
+      ],
+      [
+        35.7305,
+        139.876
+      ],
+      [
+        35.727,
+        139.87
+      ],
+      [
+        35.72,
+        139.86
+      ],
+      [
+        35.714502,
+        139.850409
+      ]
+    ],
+    [
+      [
+        35.714502,
+        139.850409
+      ],
+      [
+        35.73,
+        139.85
+      ],
+      [
+        35.75,
+        139.86
+      ],
+      [
+        35.81,
+        139.9
+      ],
+      [
+        35.88,
+        139.93
+      ],
+      [
+        35.93,
+        139.961
+      ]
+    ],
+    [
+      [
+        35.93,
+        139.961
+      ],
+      [
+        35.935,
+        139.965
+      ],
+      [
+        35.938897,
+        139.967674
+      ]
+    ]
+  ]
+}

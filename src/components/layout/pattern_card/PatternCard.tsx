@@ -1,3 +1,5 @@
+import RouteMiniMap from "./route_minimap/RouteMiniMap";
+import PatternRouteMap from "../../route_map/PatternRouteMap";
 import { useState } from "react";
 import type { CoursePattern } from "../../../types/courcePattern";
 import type { LatLng } from "../../../types/latLng";
@@ -84,11 +86,11 @@ export default function PatternCard({ pattern: p, isBest, origin, destination }:
           </div>
           <div className="col-4 stat">
             <div className="stat-value">{p.total_distance_km} km</div>
-            <div className="stat-label">合計距離</div>
+            <div className="stat-label">{p.detail_token ? "概算距離" : "合計距離"}</div>
           </div>
           <div className="col-4 stat">
             <div className="stat-value">{Math.round(p.total_duration_min)} 分</div>
-            <div className="stat-label">合計所要時間</div>
+            <div className="stat-label">{p.detail_token ? "概算所要時間" : "合計所要時間"}</div>
           </div>
         </div>
 
@@ -103,6 +105,10 @@ export default function PatternCard({ pattern: p, isBest, origin, destination }:
           {p.highway.distance_km}km・{yen(p.highway.toll_yen || 0)} / 一般道({p.exit}→到着):{" "}
           {p.departure.distance_km}km
         </p>
+
+        {p.detail_token || p.map_paths?.some((path) => path.length > 1)
+          ? <RouteMiniMap pattern={p} />
+          : <PatternRouteMap pattern={p} />}
 
         <div className="d-flex flex-column gap-2">
           {segmentUrls.map((seg) => (

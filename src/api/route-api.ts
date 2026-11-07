@@ -13,7 +13,7 @@ export async function getRoute(body: RouteRequest): Promise<RouteResponse> {
     const response = await fetch(`${BASE_URL}/api/highway-pick/route/`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ ...body, summary_only: true }),
       signal: controller.signal,
     });
     return await readRouteResponse<RouteResponse>(response);

@@ -42,7 +42,7 @@ test("invalid successful JSON is explained", async () => {
 test("request and API failure reach the existing UI catch unchanged", async (t) => {
   t.mock.method(globalThis, "fetch", async (url, options) => {
     assert.equal(url, "/api/highway-pick/route/");
-    assert.deepEqual(JSON.parse(options.body), { origin: "東京駅", destination: "宇都宮駅" });
+    assert.deepEqual(JSON.parse(options.body), { origin: "東京駅", destination: "宇都宮駅", summary_only: true });
     return json({ detail: message }, 422);
   });
   await assert.rejects(getRoute({ origin: "東京駅", destination: "宇都宮駅" }), { message });
@@ -70,7 +70,7 @@ test("search level and resolved coordinates are sent to the API", async (t) => {
   const body = { origin: "東京駅", destination: "宇都宮駅", search_level: "detailed",
     origin_lat: 35.7, origin_lng: 139.8, destination_lat: 36.5, destination_lng: 140 };
   t.mock.method(globalThis, "fetch", async (_url, options) => {
-    assert.deepEqual(JSON.parse(options.body), body);
+    assert.deepEqual(JSON.parse(options.body), { ...body, summary_only: true });
     return json({ search_level: "detailed", patterns: [] });
   });
   assert.equal((await getRoute(body)).search_level, "detailed");
