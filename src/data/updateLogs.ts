@@ -6,9 +6,9 @@ export type UpdateLog = {
 
 export const updateLogs: UpdateLog[] = [
   {
-    date: "2026-10-04",
+    date: "2026-11-07",
     category: "新機能",
-    content: "更新履歴を表示しました。",
+    content: "各ルートにミニマップを表示しました。",
   },
   {
     date: "2026-10-04",
@@ -25,11 +25,12 @@ export const updateLogs: UpdateLog[] = [
     category: "見た目修正",
     content: "検索中の検索ボタンの色を紫に修正しました。",
   },
-  {
-    date: "2026-11-07",
+    {
+    date: "2026-10-04",
     category: "新機能",
-    content: "各ルートにミニマップを表示しました。",
+    content: "更新履歴を表示しました。",
   },
+
 ];
 
 export const recentUpdateLogs = updateLogs.slice(0, 3);
