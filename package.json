@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vike dev",
-    "build": "node scripts/static-output.mjs clean && tsc -b && vike build && node scripts/static-output.mjs publish",
+    "build": "tsc -b && node scripts/static-output.mjs clean && vike build && node scripts/static-output.mjs publish",
     "lint": "eslint .",
     "preview": "vike preview"
   },
