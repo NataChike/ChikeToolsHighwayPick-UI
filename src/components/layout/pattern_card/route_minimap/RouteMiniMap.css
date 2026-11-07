@@ -1,6 +1,6 @@
 .hp-minimap {
   flex: 0 0 auto;
-  width: clamp(3.75rem, 10vw, 5rem);
+  width: min(10rem, 40%);
   margin: 0 0 0 .15rem;
 }
 .hp-minimap-unavailable { text-align: center; font-size: .7rem; color: #4b5563; }

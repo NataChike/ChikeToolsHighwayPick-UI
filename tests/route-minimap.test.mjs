@@ -13,11 +13,11 @@ window.SVGSVGElement.prototype.createSVGRect = () => ({});
 Object.defineProperty(window.HTMLElement.prototype, "clientWidth", {
   get() {
     if (this === window.document.documentElement) return window.innerWidth;
-    return this.closest("dialog") ? Math.min(920, window.innerWidth - 24) - 34 : 78;
+    return this.closest("dialog") ? Math.min(920, window.innerWidth - 24) - 34 : 158;
   },
 });
 Object.defineProperty(window.HTMLElement.prototype, "clientHeight", {
-  get() { return this.closest("dialog") ? Math.floor(Math.min(window.innerHeight * 0.6, 560)) : 78; },
+  get() { return this.closest("dialog") ? Math.floor(Math.min(window.innerHeight * 0.6, 560)) : 158; },
 });
 window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
 window.HTMLDialogElement.prototype.close = function () { this.open = false; };
