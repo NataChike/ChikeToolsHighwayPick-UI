@@ -1,5 +1,4 @@
 import RouteMiniMap from "./route_minimap/RouteMiniMap";
-import PatternRouteMap from "../../route_map/PatternRouteMap";
 import { useState } from "react";
 import type { CoursePattern } from "../../../types/courcePattern";
 import type { LatLng } from "../../../types/latLng";
@@ -106,9 +105,7 @@ export default function PatternCard({ pattern: p, isBest, origin, destination }:
           {p.departure.distance_km}km
         </p>
 
-        {p.detail_token || p.map_paths?.some((path) => path.length > 1)
-          ? <RouteMiniMap pattern={p} />
-          : <PatternRouteMap pattern={p} />}
+        <RouteMiniMap pattern={p} />
 
         <div className="d-flex flex-column gap-2">
           {segmentUrls.map((seg) => (

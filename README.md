@@ -30,3 +30,6 @@ Vike page files live in `pages/`. `pages/+Layout.tsx` wraps both pages with the 
 ソースから再生成する場合は、プロジェクト直下で `npm ci`、`npm run build` を実行します。
 API の接続先は添付版と同じ公開サイトの `/api/highway-pick/` です。
 別のAPIホストに変更する場合は、ビルド前に `VITE_API_BASE_URL` を設定してください。
+
+API が経路詳細トークンや経路線を返さない場合でも、IC の座標があればミニマップを表示します。
+この場合は地図を拡大できますが、表示は IC の位置のみです。

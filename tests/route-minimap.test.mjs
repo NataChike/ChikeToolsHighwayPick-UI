@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { createServer } from "vite";
 import React, { act } from "react";
@@ -35,7 +36,10 @@ try {
     entry_lat: 35.7, entry_lng: 139.7, exit_lat: 35.8, exit_lng: 139.8,
     approach: { distance_km: 5 }, highway: { distance_km: 35, toll_yen: 1400 }, departure: { distance_km: 5 },
     total_distance_km: 45, total_duration_min: 50, total_toll_yen: 1400 };
-  await act(() => root.render(React.createElement(Card, { pattern, origin: { lat: 35.7, lng: 139.7 }, destination: { lat: 35.8, lng: 139.8 } })));
+  const render = (pattern) => act(() => root.render(React.createElement(Card, {
+    pattern, origin: { lat: 35.7, lng: 139.7 }, destination: { lat: 35.8, lng: 139.8 },
+  })));
+  await render(pattern);
   assert.equal(document.querySelectorAll(".leaflet-container").length, 0);
   await act(() => intersection([{ isIntersecting: true }]));
   await tick();
@@ -64,7 +68,29 @@ try {
   await tick();
   assert.equal(frame.querySelectorAll("svg path").length, 5);
   assert.equal(seen.length, 1);
-  console.log("PASS: viewport pins, click-only detail, modal, persistent lines, cached reopening, offscreen cleanup");
+  // An older API can return IC coordinates without a detail token or geometry.
+  const pinsOnly = { ...pattern, detail_token: null, map_paths: null };
+  await render(pinsOnly);
+  assert.match(document.querySelector(".hp-minimap-caption").textContent, /ICの位置のみ表示/);
+  await act(() => intersection([{ isIntersecting: true }]));
+  await tick();
+  assert.equal(document.querySelectorAll(".hp-minimap-frame svg path").length, 2);
+  await act(() => document.querySelector(".hp-minimap-trigger").click());
+  await tick();
+  assert.equal(document.querySelectorAll("dialog svg path").length, 2);
+  assert.match(document.querySelector("dialog").textContent, /経路線は含まれていません/);
+  assert.equal(seen.length, 1, "pins-only preview must not request route detail");
+  await act(() => document.querySelector("dialog button").click());
+
+  const legacy = JSON.parse(readFileSync(new URL("./fixtures/map-route.json", import.meta.url), "utf8")).pattern;
+  await render(legacy);
+  await tick();
+  assert.equal(document.querySelectorAll(".hp-minimap-frame svg path").length, 5);
+  assert.equal(seen.length, 1, "existing geometry must not request route detail");
+
+  await render({ ...pinsOnly, entry_lat: null, exit_lat: null });
+  assert.match(document.body.textContent, /表示できる地図データがありません/);
+  console.log("PASS: deferred detail, pins-only response, legacy geometry, and missing map data");
 } finally {
   await act(() => root.unmount());
   await server.close();

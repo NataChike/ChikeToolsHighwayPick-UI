@@ -3,6 +3,7 @@ import type { LatLngTuple, LayerGroup, Map as LeafletMap } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { CoursePattern } from "../../../../types/courcePattern";
 import { readRouteResponse } from "../../../../api/route-response";
+import { decodePolyline6, ROUTE_SEGMENTS } from "../../../route_map/route-geometry";
 import "./RouteMiniMap.css";
 
 type Pattern = CoursePattern;
@@ -41,6 +42,7 @@ function Canvas({ interactive, pins, paths }: { interactive: boolean; pins: Pins
   const host = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<{ L: Leaflet; instance: LeafletMap; group: LayerGroup } | null>(null);
   const [failed, setFailed] = useState(false);
+  const [tileFailed, setTileFailed] = useState(false);
 
   useEffect(() => {
     let disposed = false;
@@ -55,7 +57,9 @@ function Canvas({ interactive, pins, paths }: { interactive: boolean; pins: Pins
       });
       instance.attributionControl.setPrefix(false);
       L.tileLayer(tileUrl, { attribution, maxZoom, noWrap: true,
-        referrerPolicy: "strict-origin-when-cross-origin", keepBuffer: 1, updateWhenIdle: true }).addTo(instance);
+        referrerPolicy: "strict-origin-when-cross-origin", keepBuffer: 1, updateWhenIdle: true })
+        .on("tileerror", () => { if (!disposed) setTileFailed(true); })
+        .addTo(instance);
       const group = L.layerGroup().addTo(instance);
       if (typeof ResizeObserver !== "undefined") {
         observer = new ResizeObserver(() => instance?.invalidateSize({ pan: false }));
@@ -96,14 +100,26 @@ function Canvas({ interactive, pins, paths }: { interactive: boolean; pins: Pins
 
   return <div className="hp-minimap-canvas">
     <div ref={host} className="hp-minimap-leaflet" />
-    {failed && <span className="hp-minimap-notice">地図を読み込めませんでした。</span>}
+    {(failed || tileFailed) && <span role="status" className="hp-minimap-notice">
+      {failed ? "地図を読み込めませんでした。" : "背景地図を読み込めませんでした。"}
+    </span>}
   </div>;
 }
 
 function MapForPattern({ pattern }: { pattern: Pattern }) {
   const token = pattern.detail_token;
   const [detail, setDetail] = useState<Detail | null>(null);
-  const paths = useMemo(() => routePaths(detail?.paths ?? pattern.map_paths), [detail, pattern.map_paths]);
+  const paths = useMemo(() => {
+    const supplied = routePaths(detail?.paths ?? pattern.map_paths);
+    if (supplied.length || token) return supplied;
+    const legacy = ROUTE_SEGMENTS.map(({ key }) => {
+      const encoded = pattern[key]?.geometry_polyline6;
+      if (!encoded) return [];
+      try { return decodePolyline6(encoded); }
+      catch { return []; }
+    });
+    return legacy.some((line) => line.length > 1) ? legacy : [];
+  }, [detail, pattern, token]);
   const pins = useMemo<Pins>(() => ({
     entry: paths[1]?.[0] ?? point(pattern.entry_lat, pattern.entry_lng),
     exit: paths[1]?.at(-1) ?? point(pattern.exit_lat, pattern.exit_lng),
@@ -117,7 +133,6 @@ function MapForPattern({ pattern }: { pattern: Pattern }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const request = useRef<AbortController | null>(null);
   const canShowMini = Boolean(pins.entry || pins.exit || paths.length);
-  const available = Boolean(token || paths.length);
 
   useEffect(() => {
     if (!canShowMini || !frame.current) return;
@@ -189,7 +204,9 @@ function MapForPattern({ pattern }: { pattern: Pattern }) {
     trigger.current?.focus();
   }
 
-  if (!available) return null;
+  if (!canShowMini && !token) {
+    return <p className="small text-muted mb-3">このルートには表示できる地図データがありません。</p>;
+  }
   return <div className="hp-minimap">
     {canShowMini ? <>
       <div className="hp-minimap-frame" ref={frame}>
@@ -200,9 +217,9 @@ function MapForPattern({ pattern }: { pattern: Pattern }) {
         </button>
       </div>
       <p className="hp-minimap-caption">
-        <span className="hp-minimap-entry">入口</span>
-        <span className="hp-minimap-exit">出口</span>
-        {paths.length ? "経路線を表示中" : "入口・出口の位置（経路はクリックして確認）"}
+        {pins.entry && <span className="hp-minimap-entry">入口</span>}
+        {pins.exit && <span className="hp-minimap-exit">出口</span>}
+        {paths.length ? "経路線を表示中" : token ? "経路線は地図を開くと取得します" : "ICの位置のみ表示"}
       </p>
     </> : <button ref={trigger} type="button" className="btn btn-outline-secondary btn-sm"
       aria-haspopup="dialog" onClick={openMap}>地図を表示</button>}
@@ -218,12 +235,12 @@ function MapForPattern({ pattern }: { pattern: Pattern }) {
         {loading && <p role="status">経路を取得しています…</p>}
         {error && <div><p role="alert">{error}</p><button type="button" className="btn btn-outline-secondary btn-sm"
           onClick={() => { void loadDetail(); }}>もう一度取得</button></div>}
-        {paths.length > 0 && <>
+        {canShowMini && <>
           <Canvas interactive pins={pins} paths={paths} />
           <p className="hp-minimap-caption">
-            <span className="hp-minimap-entry">入口</span>
-            <span className="hp-minimap-exit">出口</span>
-            青：一般道 ／ 紫：高速
+            {pins.entry && <span className="hp-minimap-entry">入口</span>}
+            {pins.exit && <span className="hp-minimap-exit">出口</span>}
+            {paths.length ? "青：一般道 ／ 紫：高速" : !token ? "この検索結果に経路線は含まれていません。" : null}
           </p>
           <p className="hp-minimap-caption">
             {detail?.total_distance_km ?? pattern.total_distance_km} km ・
