@@ -11,7 +11,7 @@ npm run build
 npm run preview
 ```
 
-GitHub 経由のデプロイでは、既存の設定どおり `npm run build` を実行し、`dist/` の中身を公開します。ビルドが Vike の静的ページを `dist/` 直下に配置するため、`dist/index.html` と `dist/updates/index.html` が生成されます。すでに `dist/client/` を公開している設定にも対応します。ソースをコミットし、生成された `dist/` はコミット不要です。
+GitHub 経由のデプロイでは `npm run build` を実行し、`dist/` の中身を公開します。ビルド開始時に古い `dist/` を削除してから Vike で静的ページを生成し、生成結果を `dist/` 直下にもコピーします。公開用 HTML は `dist/index.html` と `dist/updates/index.html`、Vike の元出力は `dist/client/` にあります。ソースをコミットし、生成された `dist/` はコミット不要です。
 
 ## ミニマップ
 
