@@ -10,12 +10,13 @@ import "./RouteMiniMap.css";
 type Pattern = CoursePattern;
 type Detail = { paths: unknown; total_distance_km?: number; total_duration_min?: number; total_toll_yen?: number };
 const pinStyles = [
-  { key: "entry", label: "入口", color: "#08765a" },
-  { key: "exit", label: "出口", color: "#ad4b18" },
+  { key: "entry", label: "入口IC", color: "#08765a" },
+  { key: "exit", label: "出口IC", color: "#ad4b18" },
   { key: "origin", label: "出発", color: "#0758a6" },
   { key: "destination", label: "到着", color: "#bf243b" },
 ] as const;
 type Pins = Record<(typeof pinStyles)[number]["key"], LatLngTuple | null>;
+const legendOrder = [pinStyles[2], pinStyles[0], pinStyles[1], pinStyles[3]];
 type Props = { pattern: Pattern; origin: LatLng; destination: LatLng };
 type Leaflet = typeof import("leaflet");
 const tileUrl = import.meta.env.VITE_MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
@@ -62,7 +63,7 @@ function Canvas({ interactive, pins, paths }: { interactive: boolean; pins: Pins
       instance = L.map(host.current, {
         zoomControl: interactive, dragging: interactive, scrollWheelZoom: interactive,
         touchZoom: interactive, doubleClickZoom: interactive, boxZoom: interactive,
-        keyboard: interactive, maxZoom,
+        keyboard: interactive, maxZoom, zoomSnap: interactive ? 1 : 0.25,
       });
       instance.attributionControl.setPrefix(false);
       L.tileLayer(tileUrl, { attribution, maxZoom, noWrap: true,
@@ -113,8 +114,21 @@ function Canvas({ interactive, pins, paths }: { interactive: boolean; pins: Pins
 
     function positionMap() {
       instance.invalidateSize({ pan: false });
-      const padding = interactive ? mapPadding : Math.min(26, Math.floor(instance.getSize().x / 4));
-      instance.fitBounds(bounds, { padding: [padding, padding], maxZoom: initialMaxZoom, animate: false });
+      if (interactive) {
+        instance.fitBounds(bounds, { padding: [mapPadding, mapPadding], maxZoom: initialMaxZoom, animate: false });
+        return;
+      }
+
+      // ICs and detours may extend past the preview; keep the two search endpoints near its edges.
+      const previewBounds = pins.origin && pins.destination
+        ? L.latLngBounds(pins.origin, pins.destination)
+        : bounds;
+      instance.fitBounds(previewBounds, {
+        paddingTopLeft: [10, 12],
+        paddingBottomRight: [14, 16],
+        maxZoom: initialMaxZoom,
+        animate: false,
+      });
     }
 
     positionMap();
@@ -133,9 +147,9 @@ function Canvas({ interactive, pins, paths }: { interactive: boolean; pins: Pins
   </div>;
 }
 
-function PinLegend({ pins, endpointsOnly = false }: { pins: Pins; endpointsOnly?: boolean }) {
-  return pinStyles.map(({ key, label, color }) => {
-    if (!pins[key] || (endpointsOnly && key !== "origin" && key !== "destination")) return null;
+function PinLegend({ pins }: { pins: Pins }) {
+  return legendOrder.map(({ key, label, color }) => {
+    if (!pins[key]) return null;
     return <span className="hp-minimap-pin-label" key={key}>
       <i style={{ backgroundColor: color }} aria-hidden="true" />{label}
     </span>;
@@ -254,8 +268,8 @@ function MapForPattern({ pattern, origin, destination }: Props) {
           <i className="bi bi-arrows-fullscreen" aria-hidden="true" />
         </button>
       </div>
-      {(pins.origin || pins.destination) && <p className="hp-minimap-legend">
-        <PinLegend pins={pins} endpointsOnly />
+      {Object.values(pins).some(Boolean) && <p className="hp-minimap-legend">
+        <PinLegend pins={pins} />
       </p>}
     </> : <button ref={trigger} type="button" className="btn btn-outline-secondary btn-sm"
       aria-haspopup="dialog" onClick={openMap}>地図を表示</button>}

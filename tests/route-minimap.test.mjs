@@ -28,7 +28,7 @@ globalThis.IntersectionObserver = class {
   observe() {}
   disconnect() {}
 };
-const line = [[35.7, 139.7], [35.8, 139.8]];
+const line = [[35.7, 139.7], [34, 138], [35.8, 139.8]];
 const seen = [];
 globalThis.fetch = async (url, opts) => {
   seen.push([url, JSON.parse(opts.body)]);
@@ -67,7 +67,11 @@ try {
   }
   assert.equal(frame.querySelectorAll("svg path").length, 4, frame.outerHTML);
   assertEndpointsVisible(frame);
-  assert.match(frame.nextElementSibling.textContent, /出発到着/);
+  assert.deepEqual([...frame.nextElementSibling.children].map((label) => label.textContent),
+    ["出発", "入口IC", "出口IC", "到着"]);
+  const endpointPaths = () => ["origin", "destination"].map((key) =>
+    frame.querySelector(`.hp-map-pin-${key}`).getAttribute("d"));
+  const initialEndpointPaths = endpointPaths();
   const trigger = frame.querySelector("button");
   await act(() => trigger.click());
   await tick();
@@ -82,6 +86,7 @@ try {
   assert.equal(document.activeElement, trigger);
   assert.equal(frame.querySelectorAll("svg path").length, 7);
   assertEndpointsVisible(frame);
+  assert.deepEqual(endpointPaths(), initialEndpointPaths, "detours must not zoom out the preview");
   await act(() => trigger.click());
   await tick();
   assert.equal(seen.length, 1);
