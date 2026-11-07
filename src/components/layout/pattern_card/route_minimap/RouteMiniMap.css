@@ -53,9 +53,23 @@
   font-size: .6rem;
 }
 .hp-minimap-caption { display: flex; flex-wrap: wrap; gap: .65rem; margin: .4rem 0 0; font-size: .8rem; color: #4b5563; }
-.hp-minimap-entry::before, .hp-minimap-exit::before { content: ""; display: inline-block; border-radius: 50%; width: .62em; height: .62em; margin-right: .3em; }
-.hp-minimap-entry::before { background: #08765a; }
-.hp-minimap-exit::before { background: #ad4b18; }
+.hp-minimap-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .15rem .4rem;
+  margin: .15rem 0 0;
+  font-size: .65rem;
+  color: #4b5563;
+}
+.hp-minimap-pin-label { white-space: nowrap; }
+.hp-minimap-pin-label i {
+  display: inline-block;
+  width: .62em;
+  height: .62em;
+  margin-right: .3em;
+  border-radius: 50%;
+}
 .hp-minimap-dialog {
   width: min(920px, calc(100vw - 24px));
   max-height: calc(100dvh - 24px);

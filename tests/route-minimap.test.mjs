@@ -43,8 +43,8 @@ try {
     entry_lat: 35.7, entry_lng: 139.7, exit_lat: 35.8, exit_lng: 139.8,
     approach: { distance_km: 5 }, highway: { distance_km: 35, toll_yen: 1400 }, departure: { distance_km: 5 },
     total_distance_km: 45, total_duration_min: 50, total_toll_yen: 1400 };
-  const render = (pattern) => act(() => root.render(React.createElement(Card, {
-    pattern, origin: { lat: 35.7, lng: 139.7 }, destination: { lat: 35.8, lng: 139.8 },
+  const render = (pattern, origin = { lat: 35.5, lng: 139.4 }, destination = { lat: 36.5, lng: 140.3 }) => act(() => root.render(React.createElement(Card, {
+    pattern, origin, destination,
   })));
   await render(pattern);
   assert.equal(document.querySelectorAll(".leaflet-container").length, 0);
@@ -55,20 +55,33 @@ try {
   const stats = document.querySelector(".pattern-stats");
   assert.equal(stats.children[2].querySelector(".stat-label").textContent, "概算所要時間");
   assert.equal(stats.children[3], frame.parentElement);
-  const tileZoom = (element) => new URL(element.querySelector("img.leaflet-tile").src).pathname.split("/")[1];
-  assert.equal(frame.querySelectorAll("svg path").length, 2, frame.outerHTML);
+  function assertEndpointsVisible(frame) {
+    for (const key of ["origin", "destination"]) {
+      const pin = frame.querySelector(`.hp-map-pin-${key}`);
+      assert.ok(pin, key);
+      const location = /^M(-?\d+),(-?\d+)a/.exec(pin.getAttribute("d"));
+      assert.ok(location, pin.outerHTML);
+      const [, x, y] = location.map(Number);
+      assert.ok(x >= 0 && x + 12 <= 158 && y - 6 >= 0 && y + 6 <= 158, `${key} is outside the map: ${x},${y}`);
+    }
+  }
+  assert.equal(frame.querySelectorAll("svg path").length, 4, frame.outerHTML);
+  assertEndpointsVisible(frame);
+  assert.match(frame.nextElementSibling.textContent, /出発到着/);
   const trigger = frame.querySelector("button");
   await act(() => trigger.click());
   await tick();
   assert.deepEqual(seen, [["/api/highway-pick/route/detail/", { token: "route-test-token" }]]);
   assert.equal(document.querySelector("dialog").open, true);
-  assert.equal(document.querySelectorAll("dialog svg path").length, 5);
+  assert.equal(document.querySelectorAll("dialog svg path").length, 7);
+  assert.ok(document.querySelector("dialog .hp-map-pin-origin"));
+  assert.ok(document.querySelector("dialog .hp-map-pin-destination"));
   assert.ok(document.querySelector("dialog").textContent.includes("45.3 km"));
-  assert.equal(tileZoom(frame), tileZoom(document.querySelector("dialog")), "mini and modal start at the same zoom");
   await act(() => document.querySelector("dialog button").click());
   assert.equal(document.querySelector("dialog"), null);
   assert.equal(document.activeElement, trigger);
-  assert.equal(frame.querySelectorAll("svg path").length, 5);
+  assert.equal(frame.querySelectorAll("svg path").length, 7);
+  assertEndpointsVisible(frame);
   await act(() => trigger.click());
   await tick();
   assert.equal(seen.length, 1);
@@ -78,20 +91,19 @@ try {
   assert.equal(frame.querySelectorAll(".leaflet-container").length, 0);
   await act(() => intersection([{ isIntersecting: true }]));
   await tick();
-  assert.equal(frame.querySelectorAll("svg path").length, 5);
+  assert.equal(frame.querySelectorAll("svg path").length, 7);
+  assertEndpointsVisible(frame);
   assert.equal(seen.length, 1);
   // An older API can return IC coordinates without a detail token or geometry.
   const pinsOnly = { ...pattern, detail_token: null, map_paths: null };
   await render(pinsOnly);
-  assert.match(document.querySelector(".hp-minimap-caption").textContent, /ICの位置のみ表示/);
   await act(() => intersection([{ isIntersecting: true }]));
   await tick();
-  assert.equal(document.querySelectorAll(".hp-minimap-frame svg path").length, 2);
+  assert.equal(document.querySelectorAll(".hp-minimap-frame svg path").length, 4);
+  assertEndpointsVisible(document.querySelector(".hp-minimap-frame"));
   await act(() => document.querySelector(".hp-minimap-trigger").click());
   await tick();
-  assert.equal(document.querySelectorAll("dialog svg path").length, 2);
-  assert.equal(tileZoom(document.querySelector(".hp-minimap-frame")), tileZoom(document.querySelector("dialog")),
-    "pins-only previews and modal start at the same zoom");
+  assert.equal(document.querySelectorAll("dialog svg path").length, 4);
   assert.match(document.querySelector("dialog").textContent, /経路線は含まれていません/);
   assert.equal(seen.length, 1, "pins-only preview must not request route detail");
   await act(() => document.querySelector("dialog button").click());
@@ -99,10 +111,10 @@ try {
   const legacy = JSON.parse(readFileSync(new URL("./fixtures/map-route.json", import.meta.url), "utf8")).pattern;
   await render(legacy);
   await tick();
-  assert.equal(document.querySelectorAll(".hp-minimap-frame svg path").length, 5);
+  assert.equal(document.querySelectorAll(".hp-minimap-frame svg path").length, 7);
   assert.equal(seen.length, 1, "existing geometry must not request route detail");
 
-  await render({ ...pinsOnly, entry_lat: null, exit_lat: null });
+  await render({ ...pinsOnly, entry_lat: null, exit_lat: null }, { lat: null, lng: null }, { lat: null, lng: null });
   assert.equal(document.querySelector(".hp-minimap-unavailable").textContent, "地図なし");
   console.log("PASS: deferred detail, pins-only response, legacy geometry, and missing map data");
 } finally {

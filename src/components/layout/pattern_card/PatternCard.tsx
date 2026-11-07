@@ -91,7 +91,7 @@ export default function PatternCard({ pattern: p, isBest, origin, destination }:
             <div className="stat-value">{Math.round(p.total_duration_min)} 分</div>
             <div className="stat-label">{p.detail_token ? "概算所要時間" : "合計所要時間"}</div>
           </div>
-          <RouteMiniMap pattern={p} />
+          <RouteMiniMap pattern={p} origin={origin} destination={destination} />
         </div>
 
         {fareNote && (

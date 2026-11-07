@@ -2,13 +2,21 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { LatLngTuple, LayerGroup, Map as LeafletMap } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { CoursePattern } from "../../../../types/courcePattern";
+import type { LatLng } from "../../../../types/latLng";
 import { readRouteResponse } from "../../../../api/route-response";
 import { decodePolyline6, ROUTE_SEGMENTS } from "../../../route_map/route-geometry";
 import "./RouteMiniMap.css";
 
 type Pattern = CoursePattern;
 type Detail = { paths: unknown; total_distance_km?: number; total_duration_min?: number; total_toll_yen?: number };
-type Pins = { entry: LatLngTuple | null; exit: LatLngTuple | null };
+const pinStyles = [
+  { key: "entry", label: "入口", color: "#08765a" },
+  { key: "exit", label: "出口", color: "#ad4b18" },
+  { key: "origin", label: "出発", color: "#0758a6" },
+  { key: "destination", label: "到着", color: "#bf243b" },
+] as const;
+type Pins = Record<(typeof pinStyles)[number]["key"], LatLngTuple | null>;
+type Props = { pattern: Pattern; origin: LatLng; destination: LatLng };
 type Leaflet = typeof import("leaflet");
 const tileUrl = import.meta.env.VITE_MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const attribution = import.meta.env.VITE_MAP_ATTRIBUTION || '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
@@ -18,8 +26,6 @@ const mapPadding = 24;
 const initialMaxZoom = Math.min(16, maxZoom);
 const apiBase = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
 const colors = ["#315da0", "#7049a1", "#315da0"];
-const entryColor = "#08765a";
-const exitColor = "#ad4b18";
 
 function point(lat: unknown, lng: unknown): LatLngTuple | null {
   if (typeof lat !== "number" || typeof lng !== "number" ||
@@ -90,37 +96,32 @@ function Canvas({ interactive, pins, paths }: { interactive: boolean; pins: Pins
       group.addLayer(line);
       bounds.extend(line.getBounds());
     });
-    for (const [location, color] of [[pins.entry, entryColor], [pins.exit, exitColor]] as const) {
+    for (const { key, label, color } of pinStyles) {
+      const location = pins[key];
       if (!location) continue;
-      group.addLayer(L.circleMarker(location, { radius: 6, weight: 2, color: "white", fillColor: color, fillOpacity: 1 }));
+      const endpoint = key === "origin" || key === "destination";
+      const marker = L.circleMarker(location, {
+        className: `hp-map-pin-${key}`,
+        radius: endpoint ? 6 : 4,
+        weight: 2, color: "white", fillColor: color, fillOpacity: 1, interactive,
+      });
+      if (interactive) marker.bindTooltip(label, { direction: "top" });
+      group.addLayer(marker);
       bounds.extend(location);
     }
     if (!bounds.isValid()) return;
 
     function positionMap() {
       instance.invalidateSize({ pan: false });
-      if (interactive) {
-        instance.fitBounds(bounds, { padding: [mapPadding, mapPadding], maxZoom: initialMaxZoom, animate: false });
-        return;
-      }
-
-      // Match the modal's scale rather than fitting a long route into the small square.
-      const modalSize = L.point(
-        Math.max(1, Math.min(920, document.documentElement.clientWidth - 24) - 34),
-        Math.max(1, Math.min(window.innerHeight * 0.6, 560)),
-      );
-      const padding = instance.getSize().subtract(modalSize).add([mapPadding * 2, mapPadding * 2]);
-      const zoom = Math.min(initialMaxZoom, instance.getBoundsZoom(bounds, false, padding));
-      const focusPath = paths[1]?.length ? paths[1] : paths.find((path) => path.length > 0);
-      // Keep a useful feature visible when the square crops the surrounding route.
-      const center = focusPath?.[Math.floor(focusPath.length / 2)] ?? pins.entry ?? pins.exit ?? bounds.getCenter();
-      instance.setView(center, zoom, { animate: false });
+      const padding = interactive ? mapPadding : Math.min(26, Math.floor(instance.getSize().x / 4));
+      instance.fitBounds(bounds, { padding: [padding, padding], maxZoom: initialMaxZoom, animate: false });
     }
 
     positionMap();
-    if (!interactive) {
-      window.addEventListener("resize", positionMap);
-      return () => window.removeEventListener("resize", positionMap);
+    if (!interactive && typeof ResizeObserver !== "undefined" && host.current) {
+      const observer = new ResizeObserver(positionMap);
+      observer.observe(host.current);
+      return () => observer.disconnect();
     }
   }, [map, pins, paths, interactive]);
 
@@ -132,7 +133,16 @@ function Canvas({ interactive, pins, paths }: { interactive: boolean; pins: Pins
   </div>;
 }
 
-function MapForPattern({ pattern }: { pattern: Pattern }) {
+function PinLegend({ pins, endpointsOnly = false }: { pins: Pins; endpointsOnly?: boolean }) {
+  return pinStyles.map(({ key, label, color }) => {
+    if (!pins[key] || (endpointsOnly && key !== "origin" && key !== "destination")) return null;
+    return <span className="hp-minimap-pin-label" key={key}>
+      <i style={{ backgroundColor: color }} aria-hidden="true" />{label}
+    </span>;
+  });
+}
+
+function MapForPattern({ pattern, origin, destination }: Props) {
   const token = pattern.detail_token;
   const [detail, setDetail] = useState<Detail | null>(null);
   const paths = useMemo(() => {
@@ -149,7 +159,9 @@ function MapForPattern({ pattern }: { pattern: Pattern }) {
   const pins = useMemo<Pins>(() => ({
     entry: paths[1]?.[0] ?? point(pattern.entry_lat, pattern.entry_lng),
     exit: paths[1]?.at(-1) ?? point(pattern.exit_lat, pattern.exit_lng),
-  }), [paths, pattern.entry_lat, pattern.entry_lng, pattern.exit_lat, pattern.exit_lng]);
+    origin: point(origin?.lat, origin?.lng) ?? paths[0]?.[0] ?? null,
+    destination: point(destination?.lat, destination?.lng) ?? paths[2]?.at(-1) ?? null,
+  }), [paths, origin, destination, pattern.entry_lat, pattern.entry_lng, pattern.exit_lat, pattern.exit_lng]);
   const [visible, setVisible] = useState(false);
   const [opened, setOpened] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -158,7 +170,7 @@ function MapForPattern({ pattern }: { pattern: Pattern }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const request = useRef<AbortController | null>(null);
-  const canShowMini = Boolean(pins.entry || pins.exit || paths.length);
+  const canShowMini = Boolean(pins.origin || pins.destination || pins.entry || pins.exit || paths.length);
 
   useEffect(() => {
     if (!canShowMini || !frame.current) return;
@@ -242,11 +254,9 @@ function MapForPattern({ pattern }: { pattern: Pattern }) {
           <i className="bi bi-arrows-fullscreen" aria-hidden="true" />
         </button>
       </div>
-      <p className="visually-hidden hp-minimap-caption">
-        {pins.entry && <span className="hp-minimap-entry">入口</span>}
-        {pins.exit && <span className="hp-minimap-exit">出口</span>}
-        {paths.length ? "経路線を表示中" : token ? "経路線は地図を開くと取得します" : "ICの位置のみ表示"}
-      </p>
+      {(pins.origin || pins.destination) && <p className="hp-minimap-legend">
+        <PinLegend pins={pins} endpointsOnly />
+      </p>}
     </> : <button ref={trigger} type="button" className="btn btn-outline-secondary btn-sm"
       aria-haspopup="dialog" onClick={openMap}>地図を表示</button>}
     {opened && <dialog ref={dialog} className="hp-minimap-dialog"
@@ -264,8 +274,7 @@ function MapForPattern({ pattern }: { pattern: Pattern }) {
         {canShowMini && <>
           <Canvas interactive pins={pins} paths={paths} />
           <p className="hp-minimap-caption">
-            {pins.entry && <span className="hp-minimap-entry">入口</span>}
-            {pins.exit && <span className="hp-minimap-exit">出口</span>}
+            <PinLegend pins={pins} />
             {paths.length ? "青：一般道 ／ 紫：高速" : !token ? "この検索結果に経路線は含まれていません。" : null}
           </p>
           <p className="hp-minimap-caption">
@@ -279,6 +288,6 @@ function MapForPattern({ pattern }: { pattern: Pattern }) {
   </div>;
 }
 
-export default function RouteMiniMap({ pattern }: { pattern: Pattern }) {
-  return <MapForPattern key={pattern.detail_token ?? "inline"} pattern={pattern} />;
+export default function RouteMiniMap(props: Props) {
+  return <MapForPattern key={props.pattern.detail_token ?? "inline"} {...props} />;
 }
