@@ -6,7 +6,7 @@ import { refinementRequest, searchLevelLabel } from "../../api/search-level";
 import type { RouteRequest, RouteResponse, SearchLevel } from "../../types/route";
 import type { LatLng } from "../../types/latLng";
 import { recentUpdateLogs } from "../../data/updateLogs";
-import AdsenseLoader from "../../components/AdsenseLoader";
+// import AdsenseLoader from "../../components/AdsenseLoader";
 
 import "./Home.css";
 
@@ -54,7 +54,7 @@ export default function Home() {
 
   return (
     <>
-      <AdsenseLoader />
+      {/* <AdsenseLoader /> */}
       <div className="home-page py-4">
 
         {/* =========================
