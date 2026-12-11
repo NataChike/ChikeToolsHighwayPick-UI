@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import RouteForm from "../../components/layout/route_form/RouteForm";
 import ResultsList from "../../components/layout/results_list/ResultsList";
-import { getRoute } from "../../api/route-api";
+// import { getRoute } from "../../api/route-api";
 import { refinementRequest, searchLevelLabel } from "../../api/search-level";
 import type { RouteRequest, RouteResponse, SearchLevel } from "../../types/route";
 import type { LatLng } from "../../types/latLng";
@@ -9,9 +9,13 @@ import { recentUpdateLogs } from "../../data/updateLogs";
 // import AdsenseLoader from "../../components/AdsenseLoader";
 
 import "./Home.css";
+import type { GeocodingResponse, GeocodingRequest } from "../../types/geocoding";
+import { geocodeLocation } from "../../api/geocoding-api";
 
 export default function Home() {
   const [result, setResult] = useState<RouteResponse | null>(null);
+  const [geocodingResult, setGeocodingResult] = useState<GeocodingResponse | null>(null);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -19,7 +23,7 @@ export default function Home() {
   const [lastRequest, setLastRequest] = useState<RouteRequest | null>(null);
   const busy = useRef(false);
 
-  async function search(request: RouteRequest, keepResult = false) {
+  async function search(request: GeocodingRequest, keepResult = false) {
     if (busy.current) return;
     busy.current = true;
     setLoading(true);
@@ -29,9 +33,9 @@ export default function Home() {
       setLastRequest(null);
     }
     try {
-      const data = await getRoute(request);
-      setResult(data);
-      setLastRequest(request);
+      const data = await geocodeLocation(request);
+      setGeocodingResult(data);
+      // setLastRequest(request);
     } catch (e) {
       setError(e instanceof Error ? e.message : "予期しないエラーが発生しました");
     } finally {
@@ -40,9 +44,10 @@ export default function Home() {
     }
   }
 
-  function handleSubmit(origin: string, destination: string, originCoords: LatLng | null, level: SearchLevel) {
-    void search({ origin, destination, search_level: level,
+  function handleSubmit(origin: string, destination: string, originCoords: LatLng | null) {
+    void search({ origin, destination,
       ...(originCoords ? { origin_lat: originCoords.lat, origin_lng: originCoords.lng } : {}) });
+      console.log(geocodingResult);
   }
 
   const refinedRequest = result && lastRequest ? refinementRequest(lastRequest, result) : null;
