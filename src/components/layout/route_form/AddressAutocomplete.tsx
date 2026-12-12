@@ -42,7 +42,7 @@ export default function AddressAutocomplete({
         setActiveIndex(-1);
         setError(null);
 
-        if (query.length < 3 || disabled) {
+        if (!query || disabled) {
             setLoading(false);
             setIsOpen(false);
             return;
