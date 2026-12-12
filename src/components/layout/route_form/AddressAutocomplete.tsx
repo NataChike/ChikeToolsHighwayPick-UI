@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
 import type { AddressSuggestResponse } from "../../../types/addressSuggest";
 import { fetchAddressSuggestions } from "../../../api/address-suggest-api";
 import "./AddressAutocomplete.css";
@@ -28,6 +29,12 @@ export default function AddressAutocomplete({
 
     const containerRef = useRef<HTMLDivElement>(null);
 
+    // 検索結果の古いレスポンスを無視するためのID
+    const requestIdRef = useRef(0);
+
+    // ---------------------------------
+    // Nominatimサジェスト検索
+    // ---------------------------------
     useEffect(() => {
         const query = value.trim();
 
@@ -42,6 +49,7 @@ export default function AddressAutocomplete({
         }
 
         const controller = new AbortController();
+        const requestId = ++requestIdRef.current;
 
         const timer = window.setTimeout(async () => {
             setLoading(true);
@@ -52,20 +60,36 @@ export default function AddressAutocomplete({
                     controller.signal
                 );
 
+                // 古いリクエストの結果は反映しない
+                if (requestId !== requestIdRef.current) {
+                    return;
+                }
+
                 setSuggestions(data);
-                setIsOpen(data.length > 0);
+                setIsOpen(true);
+
             } catch (e) {
-                if (controller.signal.aborted) return;
+                if (
+                    controller.signal.aborted ||
+                    requestId !== requestIdRef.current
+                ) {
+                    return;
+                }
 
                 setSuggestions([]);
-                setIsOpen(false);
+                setIsOpen(true);
+
                 setError(
                     e instanceof Error
                         ? e.message
                         : "住所候補を取得できませんでした"
                 );
+
             } finally {
-                if (!controller.signal.aborted) {
+                if (
+                    !controller.signal.aborted &&
+                    requestId === requestIdRef.current
+                ) {
                     setLoading(false);
                 }
             }
@@ -77,6 +101,9 @@ export default function AddressAutocomplete({
         };
     }, [value, disabled]);
 
+    // ---------------------------------
+    // コンポーネント外クリック
+    // ---------------------------------
     useEffect(() => {
         function handleOutsideClick(event: MouseEvent) {
             if (
@@ -84,6 +111,7 @@ export default function AddressAutocomplete({
                 !containerRef.current.contains(event.target as Node)
             ) {
                 setIsOpen(false);
+                setActiveIndex(-1);
             }
         }
 
@@ -94,40 +122,70 @@ export default function AddressAutocomplete({
         };
     }, []);
 
+    // ---------------------------------
+    // 候補選択
+    // ---------------------------------
     function handleSelect(item: AddressSuggestResponse) {
-        onSelect(item);
+        // 検索中のリクエストを無効化
+        requestIdRef.current++;
+
         setSuggestions([]);
         setIsOpen(false);
         setActiveIndex(-1);
+        setLoading(false);
+        setError(null);
+
+        // 親コンポーネントに住所・座標を通知
+        onSelect(item);
     }
 
-    function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-        if (!isOpen || suggestions.length === 0) return;
-
-        if (e.key === "ArrowDown") {
+    // ---------------------------------
+    // キーボード操作
+    // ---------------------------------
+    function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+        if (e.key === "ArrowDown" && suggestions.length > 0) {
             e.preventDefault();
+            setIsOpen(true);
+
             setActiveIndex((prev) =>
                 prev < suggestions.length - 1 ? prev + 1 : 0
             );
+
+            return;
         }
 
-        if (e.key === "ArrowUp") {
+        if (e.key === "ArrowUp" && suggestions.length > 0) {
             e.preventDefault();
+            setIsOpen(true);
+
             setActiveIndex((prev) =>
                 prev > 0 ? prev - 1 : suggestions.length - 1
             );
+
+            return;
         }
 
-        if (e.key === "Enter" && activeIndex >= 0) {
-            e.preventDefault();
-            handleSelect(suggestions[activeIndex]);
+        if (e.key === "Enter") {
+            if (isOpen && activeIndex >= 0) {
+                e.preventDefault();
+                handleSelect(suggestions[activeIndex]);
+            } else {
+                // 候補を選択していない状態でのEnter検索を防止
+                e.preventDefault();
+            }
+
+            return;
         }
 
         if (e.key === "Escape") {
             setIsOpen(false);
+            setActiveIndex(-1);
         }
     }
 
+    // ---------------------------------
+    // JSX
+    // ---------------------------------
     return (
         <div className="address-autocomplete" ref={containerRef}>
             <div className="address-autocomplete-input">
@@ -143,9 +201,21 @@ export default function AddressAutocomplete({
                     aria-autocomplete="list"
                     aria-expanded={isOpen}
                     aria-controls={`${id}-suggestions`}
+                    aria-activedescendant={
+                        activeIndex >= 0
+                            ? `${id}-suggestion-${activeIndex}`
+                            : undefined
+                    }
                     onChange={(e) => {
-                        onChange(e.target.value);
-                        setIsOpen(true);
+                        const newValue = e.target.value;
+
+                        // 入力変更時は親側で選択済み座標をクリアする
+                        onChange(newValue);
+
+                        setSuggestions([]);
+                        setActiveIndex(-1);
+                        setError(null);
+                        setIsOpen(newValue.trim().length >= 3);
                     }}
                     onFocus={() => {
                         if (suggestions.length > 0) {
@@ -181,6 +251,7 @@ export default function AddressAutocomplete({
                     {suggestions.map((item, index) => (
                         <li
                             key={`${item.place_id ?? item.osm_id ?? index}-${index}`}
+                            id={`${id}-suggestion-${index}`}
                             role="option"
                             aria-selected={activeIndex === index}
                             className={
@@ -192,18 +263,23 @@ export default function AddressAutocomplete({
                             onClick={() => handleSelect(item)}
                         >
                             <i className="bi bi-geo-alt me-2"></i>
-
                             <span>{item.display_name}</span>
                         </li>
                     ))}
                 </ul>
             )}
 
-            {isOpen && !loading && suggestions.length === 0 && (
-                <div className="address-suggestion-empty">
-                    住所候補が見つかりませんでした
-                </div>
-            )}
+            {isOpen &&
+                !loading &&
+                !error &&
+                suggestions.length === 0 &&
+                value.trim().length >= 3 && (
+                    <div className="address-suggestion-empty">
+                        住所候補が見つかりませんでした。
+                        <br />
+                        入力内容を変更して再検索してください。
+                    </div>
+                )}
         </div>
     );
 }

@@ -8,7 +8,6 @@ import {
 } from "../../api/search-level";
 
 import { getRoute } from "../../api/route-api";
-import { geocodeLocation } from "../../api/geocoding-api";
 
 import type {
   RouteRequest,
@@ -17,19 +16,12 @@ import type {
 } from "../../types/route";
 
 import type { LatLng } from "../../types/latLng";
-import type {
-  GeocodingResponse,
-  GeocodingRequest,
-} from "../../types/geocoding";
 
 import { recentUpdateLogs } from "../../data/updateLogs";
 import "./Home.css";
 
 export default function Home() {
   const [result, setResult] = useState<RouteResponse | null>(null);
-
-  const [geocodingResult, setGeocodingResult] =
-    useState<GeocodingResponse | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,72 +37,40 @@ export default function Home() {
 
   const busy = useRef(false);
 
+  // ---------------------------------
+  // ルート検索
+  // ---------------------------------
   async function search(
-    request: GeocodingRequest,
     origin: string,
-    destination: string
+    destination: string,
+    originCoords: LatLng,
+    destinationCoords: LatLng,
+    selectedSearchLevel: SearchLevel
   ) {
     if (busy.current) return;
 
     busy.current = true;
+
     setLoading(true);
     setError(null);
-
     setResult(null);
-    setLastRequest(null);
 
     try {
-      // ① 住所から座標を取得
-      const geoData = await geocodeLocation(request);
+      const request: RouteRequest = {
+        origin_lat: originCoords.lat,
+        origin_lng: originCoords.lng,
 
-      setGeocodingResult(geoData);
+        destination_lat: destinationCoords.lat,
+        destination_lng: destinationCoords.lng,
 
-      // ② 出発地の座標を決定
-      const originCoordinates: LatLng | undefined =
-        request.origin_lat !== undefined &&
-        request.origin_lng !== undefined
-          ? {
-              lat: request.origin_lat,
-              lng: request.origin_lng,
-            }
-          : geoData.origin_results[0]?.coordinates;
-
-      // ③ 目的地の座標を決定
-      const destinationCoordinates: LatLng | undefined =
-        request.destination_lat !== undefined &&
-        request.destination_lng !== undefined
-          ? {
-              lat: request.destination_lat,
-              lng: request.destination_lng,
-            }
-          : geoData.destination_results[0]?.coordinates;
-
-      // ④ 座標が取得できなかった場合
-      if (!originCoordinates) {
-        throw new Error("出発地の座標を取得できませんでした");
-      }
-
-      if (!destinationCoordinates) {
-        throw new Error("目的地の座標を取得できませんでした");
-      }
-
-      // ⑤ ルートAPI用リクエストを作成
-      const routeRequest: RouteRequest = {
-        origin_lat: originCoordinates.lat,
-        origin_lng: originCoordinates.lng,
-
-        destination_lat: destinationCoordinates.lat,
-        destination_lng: destinationCoordinates.lng,
-
-        search_level: searchLevel,
+        search_level: selectedSearchLevel,
       };
 
-      // ⑥ ルート情報を取得
-      const routeData = await getRoute(routeRequest);
+      // 座標を直接routeAPIに渡す
+      const data = await getRoute(request);
 
-      // ⑦ 検索結果を保存
-      setResult(routeData);
-      setLastRequest(routeRequest);
+      setResult(data);
+      setLastRequest(request);
 
       setLastOrigin(origin);
       setLastDestination(destination);
@@ -127,37 +87,33 @@ export default function Home() {
     }
   }
 
+  // ---------------------------------
+  // RouteFormからの検索
+  // ---------------------------------
   function handleSubmit(
     origin: string,
     destination: string,
     originCoords: LatLng | null,
-    destinationCoords: LatLng | null,
-    selectedSearchLevel: SearchLevel
+    destinationCoords: LatLng | null
   ) {
-    setSearchLevel(selectedSearchLevel);
+    // 座標が確定していなければ検索しない
+    if (!originCoords || !destinationCoords) {
+      setError("出発地と目的地をサジェストから選択してください");
+      return;
+    }
 
-    const request: GeocodingRequest = {
+    void search(
       origin,
       destination,
-
-      ...(originCoords
-        ? {
-            origin_lat: originCoords.lat,
-            origin_lng: originCoords.lng,
-          }
-        : {}),
-
-      ...(destinationCoords
-        ? {
-            destination_lat: destinationCoords.lat,
-            destination_lng: destinationCoords.lng,
-          }
-        : {}),
-    };
-
-    void search(request, origin, destination);
+      originCoords,
+      destinationCoords,
+      searchLevel
+    );
   }
 
+  // ---------------------------------
+  // 詳細検索
+  // ---------------------------------
   const refinedRequest =
     result && lastRequest
       ? refinementRequest(lastRequest, result)
@@ -167,18 +123,19 @@ export default function Home() {
     if (!refinedRequest || busy.current) return;
 
     busy.current = true;
+
     setLoading(true);
     setError(null);
 
     try {
+      const data = await getRoute(refinedRequest);
+
+      setResult(data);
+      setLastRequest(refinedRequest);
+
       setSearchLevel(
         refinedRequest.search_level ?? "standard"
       );
-
-      const routeData = await getRoute(refinedRequest);
-
-      setResult(routeData);
-      setLastRequest(refinedRequest);
 
     } catch (e) {
       setError(

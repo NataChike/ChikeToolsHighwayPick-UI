@@ -12,8 +12,7 @@ type Props = {
     origin: string,
     destination: string,
     originCoords: LatLng | null,
-    destinationCoords: LatLng | null,
-    searchLevel: SearchLevel
+    destinationCoords: LatLng | null
   ) => void;
 
   searchLevel: SearchLevel;
@@ -104,17 +103,18 @@ export default function RouteForm({
     );
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    if (!origin.trim() || !destination.trim()) return;
+    if (!originCoords || !destinationCoords) {
+      return;
+    }
 
     onSubmit(
-      origin.trim(),
-      destination.trim(),
+      origin,
+      destination,
       originCoords,
-      destinationCoords,
-      searchLevel
+      destinationCoords
     );
   }
 
@@ -230,7 +230,11 @@ export default function RouteForm({
         <button
           className="btn btn-primary w-100 submit-btn"
           type="submit"
-          disabled={loading || locating}
+          disabled={
+            loading ||
+            !originCoords ||
+            !destinationCoords
+          }
         >
           {loading ? (
             <>
