@@ -134,12 +134,21 @@ export default function RouteForm({
           <div className="input-group">
             <div className="flex-grow-1">
               <AddressAutocomplete
-                id="origin"
-                value={origin}
-                placeholder="例: 東京都千代田区丸の内1-1-1"
-                disabled={loading || locating}
-                onChange={handleOriginChange}
-                onSelect={handleOriginSelect}
+                  id="origin"
+                  value={origin}
+                  placeholder="出発地を入力"
+                  onChange={(value) => {
+                      setOrigin(value);
+                      setOriginCoords(null);
+                  }}
+                  onSelect={(item) => {
+                      setOrigin(item.display_name);
+
+                      setOriginCoords({
+                          lat: Number(item.lat),
+                          lng: Number(item.lon),
+                      });
+                  }}
               />
             </div>
 
@@ -170,12 +179,21 @@ export default function RouteForm({
           </label>
 
           <AddressAutocomplete
-            id="destination"
-            value={destination}
-            placeholder="例: 大阪府大阪市北区梅田1-1-1"
-            disabled={loading}
-            onChange={handleDestinationChange}
-            onSelect={handleDestinationSelect}
+              id="destination"
+              value={destination}
+              placeholder="目的地を入力"
+              onChange={(value) => {
+                  setDestination(value);
+                  setDestinationCoords(null);
+              }}
+              onSelect={(item) => {
+                  setDestination(item.display_name);
+
+                  setDestinationCoords({
+                      lat: Number(item.lat),
+                      lng: Number(item.lon),
+                  });
+              }}
           />
         </div>
 
