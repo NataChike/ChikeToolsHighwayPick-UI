@@ -1,8 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import type { SearchLevel } from "../../../types/route";
 import { SEARCH_LEVELS } from "../../../api/search-level";
 import type { LatLng } from "../../../types/latLng";
-import type { AddressSuggestResponse } from "../../../types/addressSuggest";
 
 import AddressAutocomplete from "./AddressAutocomplete";
 import "./RouteForm.css";
@@ -35,33 +34,6 @@ export default function RouteForm({
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
 
-  function handleOriginChange(value: string) {
-    setOrigin(value);
-    setOriginCoords(null);
-  }
-
-  function handleDestinationChange(value: string) {
-    setDestination(value);
-    setDestinationCoords(null);
-  }
-
-  function handleOriginSelect(item: AddressSuggestResponse) {
-    setOrigin(item.display_name);
-
-    setOriginCoords({
-      lat: Number(item.lat),
-      lng: Number(item.lon),
-    });
-  }
-
-  function handleDestinationSelect(item: AddressSuggestResponse) {
-    setDestination(item.display_name);
-
-    setDestinationCoords({
-      lat: Number(item.lat),
-      lng: Number(item.lon),
-    });
-  }
 
   function handleUseCurrentLocation() {
     if (!navigator.geolocation) {
