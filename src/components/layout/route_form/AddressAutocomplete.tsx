@@ -9,6 +9,7 @@ type Props = {
     value: string;
     placeholder?: string;
     disabled?: boolean;
+    suggestionsEnabled?: boolean;
     onChange: (value: string) => void;
     onSelect: (item: AddressSuggestResponse) => void;
 };
@@ -18,6 +19,7 @@ export default function AddressAutocomplete({
     value,
     placeholder,
     disabled = false,
+    suggestionsEnabled = true,
     onChange,
     onSelect,
 }: Props) {
@@ -28,8 +30,6 @@ export default function AddressAutocomplete({
     const [activeIndex, setActiveIndex] = useState(-1);
 
     const containerRef = useRef<HTMLDivElement>(null);
-
-    // 検索結果の古いレスポンスを無視するためのID
     const requestIdRef = useRef(0);
 
     // ---------------------------------
@@ -42,7 +42,7 @@ export default function AddressAutocomplete({
         setActiveIndex(-1);
         setError(null);
 
-        if (!query || disabled) {
+        if (!query || disabled || !suggestionsEnabled) {
             setLoading(false);
             setIsOpen(false);
             return;
@@ -60,7 +60,6 @@ export default function AddressAutocomplete({
                     controller.signal
                 );
 
-                // 古いリクエストの結果は反映しない
                 if (requestId !== requestIdRef.current) {
                     return;
                 }
@@ -99,7 +98,7 @@ export default function AddressAutocomplete({
             window.clearTimeout(timer);
             controller.abort();
         };
-    }, [value, disabled]);
+    }, [value, disabled, suggestionsEnabled]);
 
     // ---------------------------------
     // コンポーネント外クリック
@@ -126,7 +125,6 @@ export default function AddressAutocomplete({
     // 候補選択
     // ---------------------------------
     function handleSelect(item: AddressSuggestResponse) {
-        // 検索中のリクエストを無効化
         requestIdRef.current++;
 
         setSuggestions([]);
@@ -135,7 +133,6 @@ export default function AddressAutocomplete({
         setLoading(false);
         setError(null);
 
-        // 親コンポーネントに住所・座標を通知
         onSelect(item);
     }
 
@@ -170,7 +167,6 @@ export default function AddressAutocomplete({
                 e.preventDefault();
                 handleSelect(suggestions[activeIndex]);
             } else {
-                // 候補を選択していない状態でのEnter検索を防止
                 e.preventDefault();
             }
 
@@ -209,13 +205,14 @@ export default function AddressAutocomplete({
                     onChange={(e) => {
                         const newValue = e.target.value;
 
-                        // 入力変更時は親側で選択済み座標をクリアする
+                        requestIdRef.current++;
+
                         onChange(newValue);
 
                         setSuggestions([]);
                         setActiveIndex(-1);
                         setError(null);
-                        setIsOpen(newValue.trim().length >= 3);
+                        setIsOpen(suggestionsEnabled && newValue.trim().length >= 1);
                     }}
                     onFocus={() => {
                         if (suggestions.length > 0) {
@@ -250,7 +247,7 @@ export default function AddressAutocomplete({
                 >
                     {suggestions.map((item, index) => (
                         <li
-                            key={`${item.place_id ?? item.osm_id ?? index}-${index}`}
+                            key={`${item.lat}-${item.lon}-${index}`}
                             id={`${id}-suggestion-${index}`}
                             role="option"
                             aria-selected={activeIndex === index}
@@ -263,7 +260,7 @@ export default function AddressAutocomplete({
                             onClick={() => handleSelect(item)}
                         >
                             <i className="bi bi-geo-alt me-2"></i>
-                            <span>{item.display_name}</span>
+                            <span>{item.suggestion_label}</span>
                         </li>
                     ))}
                 </ul>
