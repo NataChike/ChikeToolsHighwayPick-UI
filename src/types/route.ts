@@ -5,8 +5,6 @@ import type { LatLng } from "./latLng";
 export type SearchLevel = "fast" | "standard" | "detailed" | "all";
 
 export interface RouteRequest {
-  origin: string; // 住所 or 施設名(自由入力)。表示用ラベルとしても使う
-  destination: string;
   search_level?: SearchLevel;
   destination_lat?: number;
   destination_lng?: number;

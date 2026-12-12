@@ -1,43 +1,126 @@
 import { useRef, useState } from "react";
 import RouteForm from "../../components/layout/route_form/RouteForm";
 import ResultsList from "../../components/layout/results_list/ResultsList";
-// import { getRoute } from "../../api/route-api";
-import { refinementRequest, searchLevelLabel } from "../../api/search-level";
-import type { RouteRequest, RouteResponse, SearchLevel } from "../../types/route";
-import type { LatLng } from "../../types/latLng";
-import { recentUpdateLogs } from "../../data/updateLogs";
-// import AdsenseLoader from "../../components/AdsenseLoader";
 
-import "./Home.css";
-import type { GeocodingResponse, GeocodingRequest } from "../../types/geocoding";
+import {
+  refinementRequest,
+  searchLevelLabel,
+} from "../../api/search-level";
+
+import { getRoute } from "../../api/route-api";
 import { geocodeLocation } from "../../api/geocoding-api";
+
+import type {
+  RouteRequest,
+  RouteResponse,
+  SearchLevel,
+} from "../../types/route";
+
+import type { LatLng } from "../../types/latLng";
+import type {
+  GeocodingResponse,
+  GeocodingRequest,
+} from "../../types/geocoding";
+
+import { recentUpdateLogs } from "../../data/updateLogs";
+import "./Home.css";
 
 export default function Home() {
   const [result, setResult] = useState<RouteResponse | null>(null);
-  const [geocodingResult, setGeocodingResult] = useState<GeocodingResponse | null>(null);
+
+  const [geocodingResult, setGeocodingResult] =
+    useState<GeocodingResponse | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [searchLevel, setSearchLevel] = useState<SearchLevel>("standard");
-  const [lastRequest, setLastRequest] = useState<RouteRequest | null>(null);
+  const [searchLevel, setSearchLevel] =
+    useState<SearchLevel>("standard");
+
+  const [lastRequest, setLastRequest] =
+    useState<RouteRequest | null>(null);
+
+  const [lastOrigin, setLastOrigin] = useState("");
+  const [lastDestination, setLastDestination] = useState("");
+
   const busy = useRef(false);
 
-  async function search(request: GeocodingRequest, keepResult = false) {
+  async function search(
+    request: GeocodingRequest,
+    origin: string,
+    destination: string
+  ) {
     if (busy.current) return;
+
     busy.current = true;
     setLoading(true);
     setError(null);
-    if (!keepResult) {
-      setResult(null);
-      setLastRequest(null);
-    }
+
+    setResult(null);
+    setLastRequest(null);
+
     try {
-      const data = await geocodeLocation(request);
-      setGeocodingResult(data);
-      // setLastRequest(request);
+      // ① 住所から座標を取得
+      const geoData = await geocodeLocation(request);
+
+      setGeocodingResult(geoData);
+
+      // ② 出発地の座標を決定
+      const originCoordinates: LatLng | undefined =
+        request.origin_lat !== undefined &&
+        request.origin_lng !== undefined
+          ? {
+              lat: request.origin_lat,
+              lng: request.origin_lng,
+            }
+          : geoData.origin_results[0]?.coordinates;
+
+      // ③ 目的地の座標を決定
+      const destinationCoordinates: LatLng | undefined =
+        request.destination_lat !== undefined &&
+        request.destination_lng !== undefined
+          ? {
+              lat: request.destination_lat,
+              lng: request.destination_lng,
+            }
+          : geoData.destination_results[0]?.coordinates;
+
+      // ④ 座標が取得できなかった場合
+      if (!originCoordinates) {
+        throw new Error("出発地の座標を取得できませんでした");
+      }
+
+      if (!destinationCoordinates) {
+        throw new Error("目的地の座標を取得できませんでした");
+      }
+
+      // ⑤ ルートAPI用リクエストを作成
+      const routeRequest: RouteRequest = {
+        origin_lat: originCoordinates.lat,
+        origin_lng: originCoordinates.lng,
+
+        destination_lat: destinationCoordinates.lat,
+        destination_lng: destinationCoordinates.lng,
+
+        search_level: searchLevel,
+      };
+
+      // ⑥ ルート情報を取得
+      const routeData = await getRoute(routeRequest);
+
+      // ⑦ 検索結果を保存
+      setResult(routeData);
+      setLastRequest(routeRequest);
+
+      setLastOrigin(origin);
+      setLastDestination(destination);
+
     } catch (e) {
-      setError(e instanceof Error ? e.message : "予期しないエラーが発生しました");
+      setError(
+        e instanceof Error
+          ? e.message
+          : "予期しないエラーが発生しました"
+      );
     } finally {
       busy.current = false;
       setLoading(false);
@@ -53,7 +136,7 @@ export default function Home() {
   ) {
     setSearchLevel(selectedSearchLevel);
 
-    void search({
+    const request: GeocodingRequest = {
       origin,
       destination,
 
@@ -70,14 +153,43 @@ export default function Home() {
             destination_lng: destinationCoords.lng,
           }
         : {}),
-    });
+    };
+
+    void search(request, origin, destination);
   }
 
-  const refinedRequest = result && lastRequest ? refinementRequest(lastRequest, result) : null;
-  function handleRefine() {
+  const refinedRequest =
+    result && lastRequest
+      ? refinementRequest(lastRequest, result)
+      : null;
+
+  async function handleRefine() {
     if (!refinedRequest || busy.current) return;
-    setSearchLevel(refinedRequest.search_level ?? "standard");
-    void search(refinedRequest, true);
+
+    busy.current = true;
+    setLoading(true);
+    setError(null);
+
+    try {
+      setSearchLevel(
+        refinedRequest.search_level ?? "standard"
+      );
+
+      const routeData = await getRoute(refinedRequest);
+
+      setResult(routeData);
+      setLastRequest(refinedRequest);
+
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : "予期しないエラーが発生しました"
+      );
+    } finally {
+      busy.current = false;
+      setLoading(false);
+    }
   }
 
   return (
@@ -146,18 +258,45 @@ export default function Home() {
           {result && lastRequest && (
             <>
               <div className="border rounded p-3 mb-3" aria-live="polite">
-                <p className="mb-1 fw-semibold">{lastRequest.origin} → {lastRequest.destination}</p>
-                <p className="mb-2 small text-muted">
-                  「{searchLevelLabel(result.search_level ?? lastRequest.search_level ?? "standard")}」で検索した結果です。
-                  {result.search_summary && ` 比較対象のIC: ${result.search_summary.selected_ic_count}/${result.search_summary.available_ic_count}地点。`}
+
+                <p className="mb-1 fw-semibold">
+                  {lastOrigin} → {lastDestination}
                 </p>
+
+                <p className="mb-2 small text-muted">
+                  「
+                  {searchLevelLabel(
+                    result.search_level ??
+                    lastRequest.search_level ??
+                    "standard"
+                  )}
+                  」で検索した結果です。
+
+                  {result.search_summary &&
+                    ` 比較対象のIC: ${
+                      result.search_summary.selected_ic_count
+                    }/${
+                      result.search_summary.available_ic_count
+                    }地点。`}
+                </p>
+
                 {refinedRequest && (
-                  <button type="button" className="btn btn-outline-secondary" onClick={handleRefine}
-                    disabled={loading} data-testid="refine-search">
-                    {loading ? "詳しく検索中…" : `もっと詳しく検索（${searchLevelLabel(refinedRequest.search_level ?? "standard")}）`}
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary"
+                    onClick={handleRefine}
+                    disabled={loading}
+                    data-testid="refine-search"
+                  >
+                    {loading
+                      ? "詳しく検索中…"
+                      : `もっと詳しく検索（${searchLevelLabel(
+                          refinedRequest.search_level ?? "standard"
+                        )}）`}
                   </button>
                 )}
               </div>
+
               <ResultsList result={result} />
             </>
           )}
