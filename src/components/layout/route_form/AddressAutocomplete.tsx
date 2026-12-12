@@ -273,7 +273,7 @@ export default function AddressAutocomplete({
                 !loading &&
                 !error &&
                 suggestions.length === 0 &&
-                value.trim().length >= 3 && (
+                value.trim().length >= 1 && (
                     <div className="address-suggestion-empty">
                         住所候補が見つかりませんでした。
                         <br />
