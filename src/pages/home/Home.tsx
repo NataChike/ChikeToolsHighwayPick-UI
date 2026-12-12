@@ -44,10 +44,33 @@ export default function Home() {
     }
   }
 
-  function handleSubmit(origin: string, destination: string, originCoords: LatLng | null) {
-    void search({ origin, destination,
-      ...(originCoords ? { origin_lat: originCoords.lat, origin_lng: originCoords.lng } : {}) });
-      console.log(geocodingResult);
+  function handleSubmit(
+    origin: string,
+    destination: string,
+    originCoords: LatLng | null,
+    destinationCoords: LatLng | null,
+    selectedSearchLevel: SearchLevel
+  ) {
+    setSearchLevel(selectedSearchLevel);
+
+    void search({
+      origin,
+      destination,
+
+      ...(originCoords
+        ? {
+            origin_lat: originCoords.lat,
+            origin_lng: originCoords.lng,
+          }
+        : {}),
+
+      ...(destinationCoords
+        ? {
+            destination_lat: destinationCoords.lat,
+            destination_lng: destinationCoords.lng,
+          }
+        : {}),
+    });
   }
 
   const refinedRequest = result && lastRequest ? refinementRequest(lastRequest, result) : null;

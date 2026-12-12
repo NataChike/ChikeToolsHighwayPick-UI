@@ -8,8 +8,10 @@
     --bs-btn-disabled-bg: #725995;
     --bs-btn-disabled-border-color: #725995;
     --bs-btn-disabled-color: #ffffff;
+
     background-color: #725995;
     border-color: #725995;
+
     padding: 0.65rem 1rem;
     font-weight: 600;
     letter-spacing: 0.02em;
@@ -39,15 +41,33 @@
     border-radius: 0.5rem;
     cursor: pointer;
 }
+
 .route-form .search-level-option.is-selected {
     border-color: #725995;
     background: #f5f0fa;
 }
+
 .route-form .search-level-option:focus-within {
     outline: 2px solid #725995;
     outline-offset: 2px;
 }
+
 .route-form fieldset:disabled .search-level-option {
     cursor: wait;
     opacity: 0.7;
+}
+
+/* オートコンプリート */
+.route-form .address-autocomplete {
+    min-width: 0;
+}
+
+.route-form .input-group > .address-autocomplete {
+    flex: 1 1 auto;
+    width: 1%;
+}
+
+.route-form .input-group > .address-autocomplete .form-control {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
 }

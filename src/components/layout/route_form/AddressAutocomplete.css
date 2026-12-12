@@ -1,0 +1,89 @@
+.address-autocomplete {
+    position: relative;
+    width: 100%;
+}
+
+.address-autocomplete-input {
+    position: relative;
+}
+
+.address-loading {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #725995;
+    pointer-events: none;
+}
+
+.address-suggestion-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 1050;
+
+    max-height: 280px;
+    overflow-y: auto;
+
+    padding: 0;
+    margin: 0;
+
+    list-style: none;
+    background: #fff;
+
+    border: 1px solid #d9d6df;
+    border-radius: 0.5rem;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.address-suggestion-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.25rem;
+
+    padding: 0.75rem 0.9rem;
+
+    font-size: 0.9rem;
+    line-height: 1.5;
+
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+
+    color: #373737;
+}
+
+.address-suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.address-suggestion-item:hover,
+.address-suggestion-item.active {
+    background: #f5f0fa;
+}
+
+.address-suggestion-item i {
+    color: #725995;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.address-suggestion-empty {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 1050;
+
+    padding: 0.85rem;
+    background: #fff;
+
+    border: 1px solid #d9d6df;
+    border-radius: 0.5rem;
+
+    font-size: 0.9rem;
+    color: #777;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
